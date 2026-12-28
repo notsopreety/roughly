@@ -1,24 +1,29 @@
 ---
+// One month on the wall. Days with a page are little coloured notes. Today is circled by scripts/calendar.ts.
 import { longDate, monthName, type Page } from '../lib/diary';
-import { skyNames } from '../lib/marks'; import { me } from '../me'; import Doodle from './Doodle.astro';
-interface Props { month: string; pages: Page[]; level?: 'h2' | 'h3' }
-const { month, pages, level: H = 'h3' } = Astro.props;
-const [y, m] = month.split('-').map(Number);
-const blanks = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7, days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+import { me } from '../me'; import Doodle from './Doodle.astro';
+interface Props { month: string; pages: Page[]; level?: 'h2' | 'h3'; hidden?: boolean }
+const { month, pages, level: H = 'h3', hidden = false } = Astro.props;
+const [y, m] = month.split('-').map(Number), [name, year] = monthName(`${month}-01`).split(' ');
+// Weeks start on Sunday, as they do in Nepal and Korea.
+const first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), days = new Date(Date.UTC(y, m, 0)).getUTCDate();
 const on = new Map<number, Page[]>();
 for (const p of [...pages].reverse()) { const d = +p.date.slice(8); on.set(d, [...(on.get(d) ?? []), p]); }
+const say = !on.size ? 'Nothing written yet' : on.size === 1 ? 'I wrote on one day' : `I wrote on ${on.size} days`;
 ---
-<div class="calendar">
-  <H>{monthName(`${month}-01`)}</H>
-  <div class="days" aria-hidden="true">{['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'].map((d) => <b>{d}</b>)}</div>
-  <ol class="days">
+<div class="calendar" data-month={month} hidden={hidden}>
+  <H>{name} <small>{year}</small></H>
+  <div class="cal-week" aria-hidden="true">{['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((d) => <b>{d}</b>)}</div>
+  <ol class="cal-days">
     {Array.from({ length: days }, (_, i) => {
-      const d = i + 1, here = on.get(d);
-      return <li style={d === 1 && blanks ? `grid-column-start:${blanks + 1}` : undefined}>
-        {here ? <a href={here.length > 1 ? `/pages?day=${here[0].date}` : `/pages/${encodeURIComponent(here[0].id)}`} class={`ink-${here[0].ink}`} title={here.map((p) => p.title).join(', ')} aria-label={`${longDate(here[0].date)}: ${here.map((p) => p.title).join(', ')}`}>
-          <span>{d}</span>{here[0].weather ? <svg viewBox="0 0 32 32" aria-hidden="true"><use href={`#${here[0].weather}`}></use></svg> : <svg viewBox="0 0 48 48" aria-hidden="true"><use href="/doodles.svg#pencil"></use></svg>}
-        </a> : `${month.slice(5)}-${String(d).padStart(2, '0')}` === me.birthday ? <span title="My birthday"><Doodle id="cupcake" size="1.9rem" label="My birthday" /></span> : <span>{d}</span>}
+      const d = i + 1, date = `${month}-${String(d).padStart(2, '0')}`, here = on.get(d), titles = here?.map((p) => p.title).join(', '), off = [0, 6].includes((first + i) % 7);
+      return <li data-date={date} class:list={[off && 'off']} style={d === 1 && first ? `grid-column-start:${first + 1}` : undefined}>
+        {here ? <a href={here.length > 1 ? `/pages?day=${date}` : `/pages/${encodeURIComponent(here[0].id)}`} class={`ink-${here[0].ink}`} data-say={titles} aria-label={`${longDate(date)}: ${titles}`}>
+          <span>{d}</span>{here[0].weather ? <svg viewBox="0 0 32 32" aria-hidden="true"><use href={`#${here[0].weather}`}></use></svg> : <svg viewBox="0 0 48 48" aria-hidden="true"><use href="/doodles.svg#pencil"></use></svg>}{here.length > 1 && <i aria-hidden="true">{here.length}</i>}
+        </a> : date.slice(5) === me.birthday ? <span class="cal-cake" data-say="My birthday!"><span>{d}</span><Doodle id="cupcake" size="1.7rem" label="My birthday" /></span> : <span>{d}</span>}
       </li>;
     })}
   </ol>
+  <p class="cal-say" data-usual={say} aria-hidden="true">{say}</p>
 </div>
+<script>import '../scripts/calendar';</script>

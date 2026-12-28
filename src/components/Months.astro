@@ -1,0 +1,13 @@
+---
+// The wall calendar on the Diary page: this month on top, and every month back to the first page behind it.
+import type { Page } from '../lib/diary'; import { me } from '../me'; import Calendar from './Calendar.astro';
+interface Props { pages: Page[] }
+const { pages } = Astro.props;
+const now = new Intl.DateTimeFormat('en-CA', { timeZone: me.now.zone }).format(new Date()).slice(0, 7), keys = pages.map((p) => p.date.slice(0, 7)).sort();
+const months: string[] = [], last = [now, keys.at(-1) ?? now].sort()[1], start = keys[0] ?? now;
+for (let [y, m] = last.split('-').map(Number), k = last; k >= start && months.length < 60; m === 1 ? (y--, m = 12) : m--, k = `${y}-${String(m).padStart(2, '0')}`) months.push(k);
+---
+<div class="cal-book" data-months>
+  {months.map((k) => <Calendar month={k} pages={pages.filter((p) => p.date.startsWith(k))} level="h2" hidden={k !== now} />)}
+  {months.length > 1 && <div class="cal-turn">{([['back', 'The month before', 'M20 6C15 10 11 13 8 16c4 3 8 6 12 10'], ['on', 'The month after', 'M12 6c5 4 9 7 12 10-4 3-8 6-12 10']] as const).map(([way, label, d]) => <button type="button" data-turn={way} aria-label={label}><svg viewBox="0 0 32 32" aria-hidden="true"><path d={d} /></svg></button>)}</div>}
+</div>
