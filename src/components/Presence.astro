@@ -23,11 +23,11 @@ const { small } = Astro.props;
     </svg>
   </div>
   <div class="up-to">
-    <p class="now" aria-live="polite"><b>Looking in the window…</b></p>
+    <p class="now" aria-live="polite"><b>Checking Discord…</b></p>
     <p class="says" hidden></p>
     <ul class="doing"></ul>
     <template data-tape><li class="tape">
-      <p class="pen">on the tape deck</p>
+      <p class="pen">now playing</p>
       <div class="cassette">
         <svg viewBox="0 0 300 190" aria-hidden="true" stroke="#2b2f4a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
           <path d="M10 14c92-6 188-6 280 0 5 54 5 108 0 162-92 6-188 6-280 0-5-54-5-108 0-162z" fill="#c4545c" />
@@ -52,7 +52,7 @@ const { small } = Astro.props;
   import { onPage } from '../scripts/page';
   import { clock, onPresence, type Activity, type Presence, type Song } from '../scripts/presence';
 
-  const moods = { online: "I'm around", idle: 'Wandered off for a bit', dnd: 'Busy, door closed', offline: 'Not at the desk' };
+  const moods = { online: "I'm online", idle: 'Away for a bit', dnd: 'Busy right now', offline: 'Offline, probably sleeping' };
   const verbs: Record<number, string> = { 0: 'playing', 1: 'streaming', 2: 'listening to', 3: 'watching', 5: 'competing in' };
   const bold = (text: string) => { const b = document.createElement('b'); b.textContent = text; return b; };
   function icon(a: Activity) {
@@ -91,7 +91,7 @@ const { small } = Astro.props;
       const li = copy('note'), art = li.querySelector('img')!, src = icon(a), code = a.type === 0 && /^(visual studio code|code|vscodium|cursor|windsurf|zed|neovim|vim|jetbrains|intellij|webstorm|pycharm)\b/i.test(a.name);
       const lines = li.querySelectorAll('p'), time = li.querySelector('time')!, start = a.timestamps?.start;
       if (src) { art.src = src; art.onerror = () => art.parentElement!.remove(); } else art.parentElement!.remove();
-      li.querySelector('small')!.textContent = code ? 'tinkering in' : verbs[a.type] ?? 'on';
+      li.querySelector('small')!.textContent = code ? 'working in' : verbs[a.type] ?? 'on';
       li.querySelector('b')!.textContent = /^code$/i.test(a.name) ? 'VS Code' : a.name;
       // Editors add line numbers and error counts that change with every key. Nobody needs those.
       [a.details, a.state].forEach((t, i) => { const text = code ? t?.replace(/\s*[-–|]\s*\d+ problems?( found)?/i, '').replace(/(\.\w+):\d+(:\d+)?/, '$1') : t; if (text) lines[i].textContent = text; else lines[i].remove(); });

@@ -1,17 +1,17 @@
 ---
-title: Three books at once, finishing none
+title: Reading three books at once
 date: 2026-12-05
 weather: fog
-mood: scattered
+mood: can't focus
 tags: [books, quiet days]
 picture: lamp-books.webp
 alt: A desk lamp shining on an open notebook beside a stack of books with a small cat peeking over the top
-caption: the pile is winning
+caption: my pile of books
 pressed: fern
 ---
 
-The fog came right up to the glass today, so I kept the lamp on from breakfast.
+It was foggy all day, so I stayed in and kept the lamp on.
 
-I read forty pages of one book, then twelve of another, then went looking for a line I half remembered in a third. Never found it. Found a pressed fern instead, from a summer I'd have sworn was only last year.
+I read 40 pages of one book, got bored and started another one. Then I went to look for a line I remembered from a third book and never found it.
 
-I put it in here so it can surprise me again.
+I did find an old pressed fern inside it though. I'm keeping it here.

@@ -20,13 +20,13 @@ const petal = (h: number, n: number) => { const a = ((h + 0.5) * Math.PI) / 12, 
 // Two notes, drawn the way they are written: tilted heads, thin stems, and a beam or a flag.
 const pair = '<ellipse cx="12" cy="48" rx="7.500" ry="5.200" transform="rotate(-20 12 48)"/><ellipse cx="42" cy="43" rx="7.500" ry="5.200" transform="rotate(-20 42 43)"/><path fill="none" d="M19 46V13M49 41V8"/><path d="M19 13C29 12 39 10 49 7v8c-10 3-20 5-30 6z"/>', solo = '<ellipse cx="18" cy="48" rx="7.800" ry="5.400" transform="rotate(-20 18 48)"/><path fill="none" d="M25 46V6"/><path d="M25 6c1 9 15 12 12 27-1-8-7-11-12-13z"/>';
 ---
-<Layout title="Listening booth" description={`What ${me.name} has been playing this week: ${artists.slice(0, 4).map((a) => a.name).join(', ') || 'songs, artists and genres'}. Press a sleeve to hear a bit.`} share="music">
+<Layout title="Listening booth" description={`Songs I'm listening to this week, mostly ${artists.slice(0, 4).map((a) => a.name).join(', ') || 'songs, artists and genres'}. Press one to hear a bit.`} share="music">
   <link slot="head" rel="preconnect" href="https://p.scdn.co" /><link slot="head" rel="preconnect" href="https://i.scdn.co" />
   <div class="leaf music">
-    {!any ? <><header class="music-head"><h1>Listening booth</h1></header><div class="blank"><Art name="mushroom" class="plant" /><h2>The record player is resting</h2><p>Spotify isn't answering right now. Try again in a few minutes.</p></div></> : <>
+    {!any ? <><header class="music-head"><h1>Listening booth</h1></header><div class="blank"><Art name="mushroom" class="plant" /><h2>No music right now</h2><p>Spotify isn't answering right now. Try again in a few minutes.</p></div></> : <>
     <section class="deck" data-id={site.discordId} aria-label="Record player">
       <Lights bulbs={13} class="over-deck" cord />
-      <header class="music-head"><h1>Listening booth</h1><p>What's been going round my head this week. Press any song to hear thirty seconds.</p></header>
+      <header class="music-head"><h1>Listening booth</h1><p>Songs I'm listening to this week. Press one to hear 30 seconds of it.</p></header>
       <div class="stage" aria-hidden="true">
         <img class="aura" src={first?.cover} alt="" referrerpolicy="no-referrer" />
         <div class="notes">{[pair, solo, pair, solo].map((d) => <svg viewBox="0 0 56 58" stroke-linecap="round" stroke-linejoin="round"><Fragment set:html={d} /></svg>)}</div>
@@ -42,7 +42,7 @@ const pair = '<ellipse cx="12" cy="48" rx="7.500" ry="5.200" transform="rotate(-
         </div>
       </div>
       <div class="playing scrap paper-white"><i class="strip" aria-hidden="true"></i>
-        <p class="state" aria-live="polite">{recent[0] ? 'last on the player' : 'on the player'}</p>
+        <p class="state" aria-live="polite">{recent[0] ? 'last played' : 'playing now'}</p>
         <h2>{first?.name}</h2><p class="by">{first?.artists}</p>
         <div class="groove"><i aria-hidden="true"></i><input type="range" min="0" max="30" step="0.5" value="0" aria-label="Place in the song" disabled /></div>
         <div class="keys" role="group" aria-label="Player">
@@ -59,7 +59,7 @@ const pair = '<ellipse cx="12" cy="48" rx="7.500" ry="5.200" transform="rotate(-
     {top.length > 0 && <section><h2 class="sec">on repeat</h2><Scribble kind="underline" />
       <ol class="crate" data-rail>{top.map((s, i) => <li class={`ink-${inks[i % 5]}`}>
         <button class="sleeve" type="button" disabled={!s.clip} {...clip(s)} aria-label={s.clip ? `Play a bit of ${s.name}` : `${s.name}, no preview`}><i class="disc" aria-hidden="true"></i><img src={s.cover} alt="" width="300" height="300" loading="lazy" decoding="async" referrerpolicy="no-referrer" /><b aria-hidden="true">{s.place}</b>{s.clip && <svg class="cue" viewBox="0 0 48 48" aria-hidden="true"><path class="go" d="M15 10c9 4 17 9 24 14-8 6-16 11-24 15-1-10-1-19 0-29z" /><path class="halt" d="M14 14c7-1 14-1 20 0 1 7 1 14 0 20-7 1-13 1-20 0-1-6-1-13 0-20z" /></svg>}</button>
-        <div>{i === 0 && <em>the one I can't stop playing</em>}<p><a href={s.link} target="_blank" rel="noopener">{s.name}</a><span>{s.artists}</span>{s.move !== 'same' && <small class={`move ${s.move}`}>{s.move === 'new' ? 'new this week' : <><svg viewBox="0 0 25 22" aria-hidden="true"><path d={moves[s.move][1]} /></svg> going {s.move}</>}</small>}</p></div></li>)}</ol></section>}
+        <div>{i === 0 && <em>my most played song</em>}<p><a href={s.link} target="_blank" rel="noopener">{s.name}</a><span>{s.artists}</span>{s.move !== 'same' && <small class={`move ${s.move}`}>{s.move === 'new' ? 'new this week' : <><svg viewBox="0 0 25 22" aria-hidden="true"><path d={moves[s.move][1]} /></svg> going {s.move}</>}</small>}</p></div></li>)}</ol></section>}
 
     {sides.length > 0 && <section class="mixtape"><Art name="splash-sky" class="wash" />
       <div class="reels" aria-hidden="true"><svg viewBox="0 0 320 204" stroke="#2b2f4a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M10 12c100-6 200-6 300 0 4 60 4 120 0 180-100 6-200 6-300 0-4-60-4-120 0-180z" fill="#e58d94" /><path d="M28 28c88-5 176-5 264 0 2 34 2 68 0 104-88 4-176 4-264 0-2-36-2-70 0-104z" fill="#fffaf0" stroke-width="3" /><path d="M42 60c80-3 156-3 236 0" stroke="#a43a49" stroke-width="2.5" /><path d="M80 74c54-3 106-3 160 0 2 14 2 28 0 44-54 3-106 3-160 0-2-16-2-30 0-44z" fill="#43303a" stroke-width="3" /><path d="M68 192l14-42c52-3 104-3 156 0l14 42" fill="#c96f78" stroke-width="3" /></svg>{[35, 65].map((x) => <svg class="hub" style={`left:${x}%`} viewBox="-18 -18 36 36" stroke="#2b2f4a" stroke-width="3" stroke-linecap="round"><circle r="16" fill="#fffaf0" /><path d="M0-14v7M0 7v7M-14 0h7M7 0h7" stroke-width="3.500" /></svg>)}<b>the rest of the tape</b></div>
@@ -68,7 +68,7 @@ const pair = '<ellipse cx="12" cy="48" rx="7.500" ry="5.200" transform="rotate(-
         ? <button type="button" {...clip(s)} aria-label={`Play a bit of ${s.name} by ${s.artists}`}><b>{s.place}</b><span><strong>{s.name}</strong><small>{s.artists}</small></span><time>{s.length}</time></button>
         : <a href={s.link} target="_blank" rel="noopener"><b>{s.place}</b><span><strong>{s.name}</strong><small>{s.artists}</small></span><time>{s.length}</time></a>}</li>)}</ol></div>)}</div></section>}
 
-    {artists.length > 0 && <section class="gig"><h2 class="sec">who's been singing</h2><Scribble kind="underline" />
+    {artists.length > 0 && <section class="gig"><h2 class="sec">who I listen to</h2><Scribble kind="underline" />
       <div class="hang"><Lights bulbs={16} class="across" />
       <ul class="faces" data-rail>{artists.slice(0, 8).map((a, i) => <li style={`--drop:${(4 * (along(i)) * (1 - along(i))).toFixed(3)};--tilt:${[-2, 1.5, -1, 2.2, -1.6, 1.2, -2.2, 1.8][i]}deg`}><Lights bulbs={2} class="link" /><a class="polaroid" href={a.link} target="_blank" rel="noopener"><Peg /><img src={a.image} alt="" width="160" height="160" loading="lazy" decoding="async" referrerpolicy="no-referrer" /><span class="said"><b>{a.name}</b></span></a></li>)}</ul></div></section>}
 
@@ -84,7 +84,7 @@ const pair = '<ellipse cx="12" cy="48" rx="7.500" ry="5.200" transform="rotate(-
             <circle cx="150" cy="150" r="37" fill="#f3e3c6" stroke="#2b2f4a" stroke-width="2.500" /><g transform="translate(130.500 131) scale(.68)" fill="#2b2f4a" stroke="#2b2f4a" stroke-width="3.500" stroke-linejoin="round" set:html={pair} />
             <text x="150" y="14">midnight</text><text x="281" y="156" text-anchor="start">6 am</text><text x="150" y="299">noon</text><text x="20" y="156" text-anchor="end">6 pm</text>
           </svg>
-          <ul class="facts"><li><b>{spell(sum.minutes)}</b> of songs since {day.format(new Date(sum.since))}</li><li>mostly around <b>{hourName(sum.busiest)}</b>, {me.now.city} time</li>{sum.song[1] > 2 && <li><b>{sum.song[0]}</b>, {sum.song[1]} times</li>}{sum.singer[1] > 2 && <li><b>{sum.singer[0]}</b> on {sum.singer[1]} of {sum.count}</li>}</ul></section>}
+          <ul class="facts"><li><b>{spell(sum.minutes)}</b> of songs since {day.format(new Date(sum.since))}</li><li>mostly around <b>{hourName(sum.busiest)}</b>, {me.now.city} time</li>{sum.song[1] > 2 && <li><b>{sum.song[0]}</b>, {sum.song[1]} times</li>}{sum.singer[1] > 2 && <li><b>{sum.singer[0]}</b> in {sum.singer[1]} of my last {sum.count} songs</li>}</ul></section>}
         {genres.length > 0 && <section class="moods"><h2 class="sec">mostly</h2><Scribble kind="underline" /><ul>{genres.slice(0, 9).map((g, i) => <li class={`ink-${inks[i % 5]}`} style={`--big:${(g.count / most).toFixed(2)};--tilt:${[-2, 1, -1, 2, 0][i % 5]}deg`}>{g.name}</li>)}</ul></section>}
       </div>
     </div>

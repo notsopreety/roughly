@@ -24,7 +24,7 @@ let n = 0, line = 0;
 const months = byMonth(pages).map((m) => ({ ...m, id: `m-${m.key}`, name: monthName(m.pages[0].date), rows: rows(m.pages).map((r, i, all) => ({ onString: i % 2 === 0 || all.length === 1, shots: hang(r, line++ % 2 === 1).map((h) => ({ ...h, n: n++ })) })) }));
 const count = (c: number) => (c === 1 ? 'one picture' : `${c} pictures`);
 ---
-<Layout title="Photo booth" description={`Polaroids from the diary, pegged on a string under fairy lights. ${count(pages.length)} so far.`} share="pictures">
+<Layout title="Photo booth" description={`Photos from my diary, hung up on a string. ${count(pages.length)} so far.`} share="pictures">
   <div class="leaf album">
     <Lights class="ceiling" bulbs={16} cord /><Wire />
     <header class="album-head">

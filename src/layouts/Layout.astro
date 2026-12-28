@@ -19,10 +19,10 @@ interface Props {
   /** The weather over this page, unless another is picked. */
   sky?: Weather;
 }
-const { title, description = `${site.about} ${me.name}'s diary.`, share = 'home', entry, hidden, sky } = Astro.props, now = await getPatro(), bs = now.bs;
+const { title, description = `${me.name}'s diary. ${site.about}`, share = 'home', entry, hidden, sky } = Astro.props, now = await getPatro(), bs = now.bs;
 const at = Astro.url.pathname, mine = canWrite(Astro.request), base = home(Astro.url), p = Number(Astro.url.searchParams.get('p'));
 const canonical = `${base}${at === '/' ? '/' : at.replace(/\/$/, '')}${at === '/' && p > 1 ? `?p=${p}` : ''}`, image = `${base}/og/${encodeURIComponent(share)}.png`;
-const full = title ? `${title} · ${site.name}` : `${site.name}, a diary by ${me.name}`;
+const full = title ? `${title} · ${site.name}` : `${site.name}, ${me.name}'s diary`;
 const who = author(base), book = { '@type': 'Blog', '@id': `${base}/#diary`, name: site.name, description: site.about, url: `${base}/`, inLanguage: site.language, author: { '@id': who['@id'] } };
 const facts = { '@context': 'https://schema.org', '@graph': [who, book, ...(entry ? [
   { '@type': 'BlogPosting', headline: title, description, datePublished: entry.date, image: entry.picture ? [new URL(entry.picture, base).href, image] : image, keywords: entry.tags.join(', ') || undefined, url: canonical, mainEntityOfPage: canonical, inLanguage: site.language, author: { '@id': who['@id'] }, isPartOf: { '@id': book['@id'] } },
@@ -48,7 +48,7 @@ const tabs = [
     {(!site.searchable || hidden) ? <meta name="robots" content="noindex" /> : <><meta name="robots" content="max-image-preview:large" /><link rel="canonical" href={canonical} /></>}
     <meta property="og:type" content={entry ? 'article' : 'website'} /><meta property="og:site_name" content={site.name} /><meta property="og:title" content={title ?? full} /><meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} /><meta property="og:locale" content={site.language.replace('-', '_')} />
-    <meta property="og:image" content={image} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content={`${title ?? site.name}, written by hand on diary paper`} />
+    <meta property="og:image" content={image} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content={`${title ?? site.name}, on a page from ${me.short}'s diary`} />
     {entry && <><meta property="article:published_time" content={entry.date} /><meta property="article:author" content={me.name} />{entry.tags.map((t) => <meta property="article:tag" content={t} />)}</>}
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(facts).replace(/</g, '\\u003c')} />
@@ -77,7 +77,7 @@ const tabs = [
       <div id="patro" class="patro-box" popover data-drop><Patro level="p" /></div>
       <div id="weather" class="weather-box" popover data-drop><h2>What's it like out?</h2>
         <ul>{[['page', 'as-was', 'As it was'], ...Object.entries(weathers).map(([id, w]) => [id, id, w.name]), ['off', 'no-weather', 'None']].map(([value, icon, name]) => <li><label><input type="radio" name="over-the-page" value={value} /><span><svg viewBox="0 0 32 32" aria-hidden="true"><use href={`#${icon}`}></use></svg>{name}</span></label></li>)}</ul>
-        <p>“As it was” gives each page the weather of its day. The music button plays something to match.</p></div>
+        <p>Pick "As it was" to see the weather from that day. The music button plays music that goes with it.</p></div>
       <nav aria-label="Main"><ul class="tabs">{tabs.map((t) => <li><a href={t.href} aria-current={t.here ? 'page' : undefined}><Doodle id={t.icon} />{t.name}</a></li>)}</ul></nav>
       <div class="cover"><main id="main" tabindex="-1" data-sky={sky}><slot /></main><a class="ribbon" href="#top" draggable="false"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 29C11 21 13 13 12 4M4 12c4-2 6-5 8-8 2 4 5 6 8 7" /></svg><span>Back to the top</span></a></div>
     </div>

@@ -239,7 +239,7 @@ document.addEventListener('astro:page-load', () => {
       saved = true; clearTimeout(timer); localStorage.removeItem(key); navigate(r.url);
     } catch (err) {
       note.textContent = ''; button.disabled = false; button.classList.remove('busy-pen');
-      complain(err instanceof TypeError ? "The diary isn't answering. Check it is still running, then try again. Your words are kept here." : (err as Error).message);
+      complain(err instanceof TypeError ? "The diary isn't answering. Check it is still running, then try again. What you wrote is still here." : (err as Error).message);
     }
   });
 });

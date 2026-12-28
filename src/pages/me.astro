@@ -3,20 +3,20 @@ import Layout from '../layouts/Layout.astro'; import Art from '../components/Art
 import { getPatro, sleepsUntil } from '../lib/patro'; import { me } from '../me';
 const sleeps = sleepsUntil(me.birthday, (await getPatro()).day), birthday = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`2024-${me.birthday}T00:00:00Z`));
 ---
-<Layout title={`About ${me.name}`} description={`${me.name}, from ${me.home.city}, ${me.home.country}, studying in ${me.now.country}. ${me.about[0]}`} share="me">
+<Layout title={`About ${me.name}`} description={`I'm ${me.name}, from ${me.home.city}, ${me.home.country}. ${me.about[0]}`} share="me">
   <div class="spread">
     <div class="leaf ruled about-me">
-      <header class="page-head"><Art name="stroke-sage" class="brush" eager /><h1>Hello, I'm {me.short}</h1></header>
-      <p class="from"><Doodle id="home" /> <span>{me.now.city}, {me.now.country}, by way of {me.home.city}, {me.home.country}</span></p>
+      <header class="page-head"><Art name="stroke-sage" class="brush" eager /><h1>Hi, I'm {me.short}</h1></header>
+      <p class="from"><Doodle id="home" /> <span>Living in {me.now.city}, from {me.home.city}</span></p>
       <div class="writing">{me.about.map((t) => <p>{t}</p>)}</div>
       <Journey />
-      <h2 class="sec">how it went</h2><Scribble kind="underline" />
+      <h2 class="sec">so far</h2><Scribble kind="underline" />
       <ol class="story">{me.story.map((s) => <li><b>{s.year}</b><div><strong>{s.what}</strong><span>{s.more}</span></div></li>)}</ol>
       <Meadow plants={['tickseed', 'fern', 'wild-rose', 'gentian']} />
     </div>
     <aside class="leaf side" aria-label="Right now">
       <Presence />
-      <section class="scrap paper-pink cake"><Doodle id={sleeps ? 'a-balloon' : 'cupcake'} size="4rem" /><p><b>{sleeps ? 'My birthday' : "It's my birthday!"}</b>{birthday}{sleeps ? `. ${sleeps} ${sleeps === 1 ? 'sleep' : 'sleeps'} to go, and I'm good at sleeps.` : '. Cake first, then a nap.'}</p></section>
+      <section class="scrap paper-pink cake"><Doodle id={sleeps ? 'a-balloon' : 'cupcake'} size="4rem" /><p><b>{sleeps ? 'My birthday' : "It's my birthday!"}</b>{birthday}{sleeps ? `. ${sleeps} ${sleeps === 1 ? 'sleep' : 'sleeps'} to go!` : '. Time for cake!'}</p></section>
       <section class="report"><i class="strip" aria-hidden="true"></i><h2>report card</h2><dl>{me.report.map(([what, mark, said]) => <div><dt>{what}<small>{said}</small></dt><dd class:list={[mark.length > 3 && 'long']}>{mark}</dd></div>)}</dl><p>signed, <span>{me.short}</span></p></section>
       <div class="live" aria-hidden="true"><Doodle id="a-moon" size="5.5rem" /><Doodle id="a-radio" size="5.5rem" /><Doodle id="a-plant" size="5.5rem" /></div>
       <section class="scrap paper-grid card"><i class="strip" aria-hidden="true"></i><h2>on the desk</h2><dl>{Object.entries(me.desk).map(([k, v]) => <div><dt>{k}</dt><dd>{v.join(', ')}</dd></div>)}</dl></section>

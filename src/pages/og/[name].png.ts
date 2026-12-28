@@ -15,9 +15,9 @@ const bytes = (dataUrl: string) => Buffer.from(dataUrl.slice(dataUrl.indexOf(','
 const load = async (name: string) => bytes(await art[`../../assets/art/${name}.webp`]());
 const fonts = [{ name: 'Reenie', data: bytes(reenie), weight: 400 as const }, { name: 'Caveat', data: bytes(caveat), weight: 700 as const }];
 const main: Record<string, { title: string; line: string; plant: string; ink: string }> = {
-  home: { title: site.name, line: site.tagline, plant: 'california-poppy', ink: 'rose' }, pages: { title: 'All pages', line: 'everything so far, by the day', plant: 'columbine', ink: 'sky' },
-  pictures: { title: 'Photo booth', line: 'polaroids on a string', plant: 'wild-rose', ink: 'ochre' }, music: { title: 'Listening booth', line: "what's been playing this week", plant: 'robin', ink: 'plum' },
-  me: { title: `Hello, I'm ${me.short}`, line: `${me.home.city} to ${me.now.city}`, plant: 'baby-blue-eyes', ink: 'sage' },
+  home: { title: site.name, line: site.tagline, plant: 'california-poppy', ink: 'rose' }, pages: { title: 'All pages', line: "everything I've written so far", plant: 'columbine', ink: 'sky' },
+  pictures: { title: 'Photo booth', line: 'photos from my days', plant: 'wild-rose', ink: 'ochre' }, music: { title: 'Listening booth', line: "songs I'm listening to this week", plant: 'robin', ink: 'plum' },
+  me: { title: `Hi, I'm ${me.short}`, line: `from ${me.home.country}, studying in ${me.now.city}`, plant: 'baby-blue-eyes', ink: 'sage' },
 };
 const words = (type: string, style: Record<string, unknown>, children: unknown) => ({ type, props: { style: { display: 'flex', ...style }, children } });
 
@@ -40,7 +40,7 @@ export const GET: APIRoute = async ({ params }) => {
   const size = title.length > 60 ? 74 : title.length > 34 ? 92 : title.length > 16 ? 116 : 150, short = title.length > 110 ? `${title.slice(0, 108)}…` : title;
   const svg = await satori(words('div', { width: 560, height: 470, flexDirection: 'column', justifyContent: 'center', color: '#2b2f4a' }, [
     words('div', { fontFamily: 'Reenie', fontSize: size, lineHeight: 0.86 }, short), words('div', { fontFamily: 'Caveat', fontSize: 38, marginTop: 26, color: '#7b2736' }, line),
-    ...(name === 'home' ? [] : [words('div', { fontFamily: 'Caveat', fontSize: 30, marginTop: 10, color: '#55536b' }, `from ${site.name}, a diary by ${me.short}`)]),
+    ...(name === 'home' ? [] : [words('div', { fontFamily: 'Caveat', fontSize: 30, marginTop: 10, color: '#55536b' }, `${site.name}, ${me.short}'s diary`)]),
   ]) as never, { width: 560, height: 470, fonts });
 
   const shade = (w: number, h: number) => sharp({ create: { width: w + 60, height: h + 60, channels: 4, background: '#0000' } }).composite([{ input: { create: { width: w, height: h, channels: 4, background: '#1a0d05b0' } }, left: 30, top: 30 }]).png().toBuffer().then((b) => sharp(b).blur(12).toBuffer());

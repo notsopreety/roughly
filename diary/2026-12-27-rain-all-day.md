@@ -1,29 +1,29 @@
 ---
-title: Rain all day, no complaints
+title: It rained all day
 date: 2026-12-27
 weather: rain
-mood: slow and content
+mood: lazy
 tags: [home, quiet days]
 picture: rain-window.webp
 alt: A window at night with rain falling over lit rooftops, a potted plant and a steaming mug on the sill
-caption: the good chair, the good window
+caption: my spot for today
 pressed: poppy
 keepsakes:
   - type: list
-    title: things that happened
-    items: ["watered the plant, apologised to the plant", "soup, twice", found the other glove]
+    title: what I did today
+    items: [watered the plant, ate soup twice, found my other glove]
 stickers:
   - { id: s-cup, x: 20, y: 50, turn: -9 }
   - { id: umbrella, x: 50, y: 42, turn: 7 }
   - { id: s-mushroom, x: 80, y: 56, turn: 11 }
 ---
 
-It started before I woke up and it still hasn't stopped. By noon the gutter had found a rhythm and I gave up on every plan I'd made for the day, one at a time, without much of a fight.
+It was already raining when I woke up and it still hasn't stopped. I had plans for today but I cancelled all of them.
 
-I moved the chair to the window and stayed there. Somebody across the road had the same idea. We didn't wave, but I think we both knew.
+I moved my chair next to the window and sat there most of the day. Someone across the road was doing the same thing.
 
-There's a kind of quiet that only happens when **nobody expects you anywhere**. I'd like to keep a ==jar of it== for March.
+It was nice that **nobody needed anything from me** today. I want ==more days like this==.
 
-> note to self: the blue mug keeps things warm the longest
+> note to self: the blue mug keeps tea hot for longer
 
-Made soup. Made it again for dinner. Went to bed with the window open a crack so I could hear the end of it.
+I made soup for lunch and ate the same soup for dinner. I'm leaving the window open a little so I can hear the rain while I sleep.

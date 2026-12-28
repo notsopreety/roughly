@@ -17,7 +17,7 @@ export const stickerNames = {
   'a-music': 'Dancing notes',
   'a-ghost': 'Shy ghost',
   'a-snail': 'Slow snail',
-  'a-rocket': 'Off it goes',
+  'a-rocket': 'Rocket',
   'a-flower': 'Nodding flower',
   'a-rain': 'Umbrella in the rain',
   'a-laptop': 'Late night laptop',

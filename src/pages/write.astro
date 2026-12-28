@@ -19,7 +19,7 @@ const face = page ?? { id: 'new', date: today, plant: 'poppy', ink: 'rose' } as 
     <p class="problem" role="alert" hidden></p>
     <div class="row"><div class="field grow"><label for="title">What to call it</label><input id="title" name="title" maxlength="120" value={page?.title} autocomplete="off" placeholder="the day in a few words" /></div>
     <div class="field"><label for="date">The day</label><input id="date" name="date" type="date" required value={page?.date ?? today} /></div></div>
-    <fieldset class="how"><legend>How it goes in</legend>
+    <fieldset class="how"><legend>How to write it</legend>
       <label><input type="radio" name="how" value="free" checked={free} /><span><Doodle id="scissors" /> Put things anywhere</span></label>
       <label><input type="radio" name="how" value="text" checked={!html && !free} /><span><Doodle id="pencil" /> Write it in lines</span></label>
       <label><input type="radio" name="how" value="file" checked={html} /><span><Doodle id="book-open" /> Paste in an HTML file</span></label></fieldset>
@@ -27,9 +27,9 @@ const face = page ?? { id: 'new', date: today, plant: 'poppy', ink: 'rose' } as 
         <span class="pots">{['red', 'blue', 'green', 'gold', 'purple', 'pink'].map((c) => <button type="button" class={`pot pen-${c}`} data-wrap={`{${c}: `} data-close="}" aria-label={`${c} pen`} title={`${c} pen`} />)}</span></div>
       <div class="paper-pad"><textarea id="text" name="text" rows="12" placeholder="Today…">{html ? '' : page?.body}</textarea><div class="hints" role="group" aria-label="Suggestions" hidden></div></div><p class="hint grown"><Doodle id="a-plant" size="3.4rem" class="sprout" /><span><span data-count></span>{html && ' Writing here replaces the HTML page.'}<br />Type <kbd>/</kbd> on a new line for papers, or <kbd>:</kbd> for drawings.</span></p>
       <details class="pen-box"><summary><Doodle id="s-key" size="1.7rem" /> The drawer of drawings</summary><div><div class="find"><label for="find-drawing">Look for one</label><input id="find-drawing" type="search" autocomplete="off" placeholder="cat, chai, moon" /></div>
-        <div class="sheet named">{drawings.map((d) => <button type="button" data-draw={d.word} title={`:${d.word}:`} aria-label={`Put in: ${d.name}`}><svg class="doodle" viewBox="0 0 48 48" aria-hidden="true"><use href={d.href}></use></svg><small>{d.word}</small></button>)}</div><p class="hint" data-none hidden>Nothing by that name in the drawer.</p></div></details>
+        <div class="sheet named">{drawings.map((d) => <button type="button" data-draw={d.word} title={`:${d.word}:`} aria-label={`Put in: ${d.name}`}><svg class="doodle" viewBox="0 0 48 48" aria-hidden="true"><use href={d.href}></use></svg><small>{d.word}</small></button>)}</div><p class="hint" data-none hidden>No drawing with that name.</p></div></details>
       {Object.entries(samples).map(([group, list], n) => <details class="pen-box"><summary><Doodle id={['a-pencil', 's-chat', 's-check', 'a-stupa'][n]} size="1.7rem" /> {group}</summary><ul>{list.map(([name, text]) => <li><div class="pen-name"><b>{name}</b><button class="button quiet" type="button" data-put={text} aria-label={`Put in: ${name}`}>put it in</button></div><p class="how-to">{text}</p>{!/picture|photos/.test(name) && <div class="writing" set:html={toHtml(text)} />}</li>)}</ul></details>)}</div>
-    <div class="field by-file"><label for="page">HTML file</label><input id="page" name="page" type="file" accept=".html,.htm,text/html" /><p class="hint">{html ? 'Leave this empty to keep the page as it is.' : 'It keeps its own look. Pictures and styles need to be inside the file, or online.'}</p></div>
+    <div class="field by-file"><label for="page">HTML file</label><input id="page" name="page" type="file" accept=".html,.htm,text/html" /><p class="hint">{html ? 'Leave this empty to keep the page as it is.' : 'It will look the way you made it. Put the pictures and styles inside the file, or use online links.'}</p></div>
     <div class="save"><button class="button big"><Doodle id="heart" /> {page ? 'Save the changes' : 'Keep this page'}</button><a href={page ? `/pages/${page.id}` : '/'}>Never mind</a><span class="draft" role="status"></span></div>
     <Meadow plants={['gentian', 'california-poppy', 'fern', 'columbine', 'poppy']} />
   </div>
@@ -63,8 +63,8 @@ const face = page ?? { id: 'new', date: today, plant: 'poppy', ink: 'rose' } as 
     <Art name="ink-blue" class="blot" />
     <fieldset class="picks skies scrap paper-grid"><legend>The sky was</legend><label><input type="radio" name="weather" value="" checked={!page?.weather} /><span><Doodle id="search" /><small>Didn't look</small></span></label>
       {skies.map((s) => <label><input type="radio" name="weather" value={s} checked={page?.weather === s} /><span><svg viewBox="0 0 32 32" aria-hidden="true"><use href={`#${s}`}></use></svg><small>{skyNames[s]}</small></span></label>)}</fieldset>
-    <div class="field"><label for="mood">Feeling</label><input id="mood" name="mood" maxlength="80" value={page?.mood} autocomplete="off" placeholder="slow and content" /></div>
-    <div class="field"><label for="tags">About</label><input id="tags" name="tags" value={page?.tags.join(', ')} autocomplete="off" autocapitalize="none" placeholder="home, walks" /><p class="hint">Put commas between them.</p></div>
+    <div class="field"><label for="mood">Feeling</label><input id="mood" name="mood" maxlength="80" value={page?.mood} autocomplete="off" placeholder="sleepy, happy" /></div>
+    <div class="field"><label for="tags">About</label><input id="tags" name="tags" value={page?.tags.join(', ')} autocomplete="off" autocapitalize="none" placeholder="home, friends" /><p class="hint">Put commas between them.</p></div>
     <div class="field own-picture"><label for="photo">A picture</label><img class="preview" src={page?.picture && pictureUrl(page.picture)} alt="" hidden={!page?.picture} /><input id="photo" name="photo" type="file" accept="image/*" />
       {page?.picture && <label class="tick"><input type="checkbox" name="drop" value="1" /> Take the old picture out</label>}</div>
     <div class="with-photo"><div class="field"><label for="caption">Written under it</label><input id="caption" name="caption" maxlength="120" value={page?.caption} /></div>
