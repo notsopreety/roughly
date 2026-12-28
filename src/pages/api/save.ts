@@ -41,7 +41,12 @@ export const POST: APIRoute = async ({ request }) => {
   });
   if (!details.date) return say('Pick the day this page is for.', 400);
 
-  const photo = file('photo');
+  if (field('how') === 'free') {
+    // The first photo on the page also stands for it in the feed and the album.
+    const first = /!\[([^\]\n]*)\]\(([^\s)]+)(?:\s+"([^"\n]*)")?\)/.exec(body), own = first && !/^(https?:|\/)/i.test(first[2]);
+    details.picture = own ? first[2] : undefined; details.alt = own ? first[1] : ''; details.caption = own ? first[3] || undefined : undefined; details.stickers = [];
+  }
+  const photo = field('how') === 'free' ? undefined : file('photo');
   if (photo) {
     if (photo.size > 30 * MB) return say('That photo is over 30 MB. Try a smaller one.', 413);
     try { details.picture = await savePicture(new Uint8Array(await photo.arrayBuffer()), `${details.date}-${slug(details.title!)}`); }

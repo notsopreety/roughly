@@ -1,0 +1,18 @@
+---
+// A page whose pieces lie wherever they were put. See lib/free.ts.
+import { longDate, toHtml, type Page } from '../lib/diary'; import { artOf, bitStyle, kindOf, parseFree } from '../lib/free';
+import Art from './Art.astro'; import Sky from './Sky.astro'; import Stamp from './Stamp.astro';
+interface Props { page: Page }
+const { page } = Astro.props, { tall, bits } = parseFree(page.body);
+---
+{!bits.some((b) => b.text === '{title}') && <h1 class="sr">{page.title}</h1>}
+<div class="free" style={`--tall:${tall}`}><div class="board">
+  {bits.map((b) => { const kind = kindOf(b.text), art = artOf(b.text); return (kind !== 'mood' || page.mood) && (kind !== 'art' || art) && <div class:list={['bit', `bit-${kind}`, b.pen && `pen-${b.pen}`]} style={bitStyle(b)}>
+    {kind === 'title' ? <div class="bit-in"><h1>{page.title}</h1></div>
+      : kind === 'date' ? <div class="bit-in"><p class="when"><time datetime={page.date}>{longDate(page.date)}</time>{page.weather && <Sky sky={page.weather} named />}</p></div>
+      : kind === 'mood' ? <div class="bit-in"><p class="mood">feeling {page.mood}</p></div>
+      : kind === 'stamp' ? <div class="bit-in"><Stamp page={page} /></div>
+      : art ? <div class="bit-in"><Art name={art} eager={b.y < 90} /></div>
+      : <div class="bit-in writing" set:html={toHtml(b.text)} />}
+  </div>; })}
+</div></div>

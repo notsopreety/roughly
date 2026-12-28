@@ -1,9 +1,9 @@
 ---
-import Layout from '../../layouts/Layout.astro'; import Art from '../../components/Art.astro'; import Photo from '../../components/Photo.astro'; import Sky from '../../components/Sky.astro'; import Stamp from '../../components/Stamp.astro'; import Tags from '../../components/Tags.astro'; import Keepsake from '../../components/Keepsake.astro'; import Scribble from '../../components/Scribble.astro'; import Meadow from '../../components/Meadow.astro'; import Doodle from '../../components/Doodle.astro';
-import { getPages, longDate, named, opening, pictureUrl, toHtml } from '../../lib/diary'; import { canWrite } from '../../lib/guard'; import { plantNames } from '../../lib/marks';
+import Layout from '../../layouts/Layout.astro'; import Art from '../../components/Art.astro'; import Photo from '../../components/Photo.astro'; import Sky from '../../components/Sky.astro'; import Stamp from '../../components/Stamp.astro'; import Tags from '../../components/Tags.astro'; import Keepsake from '../../components/Keepsake.astro'; import Scribble from '../../components/Scribble.astro'; import Meadow from '../../components/Meadow.astro'; import Doodle from '../../components/Doodle.astro'; import Free from '../../components/Free.astro';
+import { getPages, longDate, named, opening, pictureUrl, toHtml } from '../../lib/diary'; import { isFree } from '../../lib/free'; import { canWrite } from '../../lib/guard'; import { plantNames } from '../../lib/marks';
 const pages = await getPages(), i = pages.findIndex((p) => p.id === named(Astro.params.id));
 if (i < 0) return Astro.rewrite('/404');
-const page = pages[i], newer = pages[i - 1], older = pages[i + 1], mine = canWrite(Astro.request), html = page.kind === 'html';
+const page = pages[i], newer = pages[i - 1], older = pages[i + 1], mine = canWrite(Astro.request), html = page.kind === 'html', free = !html && isFree(page.body);
 const to = (id: string) => `/pages/${encodeURIComponent(id)}`, raw = `/raw/${encodeURIComponent(page.id)}`;
 const garden = ['fern', 'wild-rose', 'tickseed', 'gentian', 'poppy'].filter((p) => p !== page.plant);
 const hold = (['tape', 'clip', 'pin', 'stitch', 'corners'] as const)[page.title.length % 5];
@@ -21,7 +21,7 @@ const hold = (['tape', 'clip', 'pin', 'stitch', 'corners'] as const)[page.title.
     <div class="leaf whole-foot"><Tags tags={page.tags} />{page.keepsakes.length > 0 && <div class="kept">{page.keepsakes.map((k, n) => <Keepsake item={k} tilt={n % 2 ? '-1.8deg' : '1.5deg'} />)}</div>}<Meadow plants={[...garden, page.plant]} /></div>
   </article>
   : <article class={`spread entry ink-${page.ink}`}>
-    <div class="leaf ruled">
+    {free ? <div class="leaf loose"><Free page={page} /><div class="loose-foot"><Tags tags={page.tags} /></div></div> : <div class="leaf ruled">
       <Art name="ink-blue" class="blot low" />
       <header class="entry-head">
         <Art name={`splash-${page.ink}`} class="wash" eager />
@@ -33,14 +33,14 @@ const hold = (['tape', 'clip', 'pin', 'stitch', 'corners'] as const)[page.title.
       <div class="writing" set:html={toHtml(page.body)} />
       <Tags tags={page.tags} />
       <Meadow plants={garden} />
-    </div>
+    </div>}
     <aside class="leaf side" aria-label="Kept with this page">
       <Art name="coffee" class="coffee" />
-      {page.picture && <div class="on-lace"><Art name="lace" class="lace" /><Photo page={page} hold={hold} eager /></div>}
+      {page.picture && !free && <div class="on-lace"><Art name="lace" class="lace" /><Photo page={page} hold={hold} eager /></div>}
       {page.stickers.length > 0 && <div class="sticker-strip" aria-hidden="true">{page.stickers.map((s) => <Doodle id={s.id} size="3.6rem" style={`left:${s.x}%;top:${s.y}%;rotate:${s.turn}deg`} />)}</div>}
       {page.keepsakes.map((k, n) => <Keepsake item={k} tilt={n % 2 ? '-1.8deg' : '1.5deg'} />)}
       <figure class="pressed scrap paper-white"><Art name={`splash-${page.ink}`} /><Art name={page.plant} class="plant" /><i class="strip" aria-hidden="true"></i><figcaption>{plantNames[page.plant].toLowerCase()}, pressed {longDate(page.date).split(' ').slice(1, 3).join(' ')}</figcaption></figure>
-      {!page.picture && !page.keepsakes.length && <div class="garden"><Art name="branch" class="plant" /></div>}
+      {(!page.picture || free) && !page.keepsakes.length && <div class="garden"><Art name="branch" class="plant" /></div>}
     </aside>
   </article>}
   <footer class="leaf after">

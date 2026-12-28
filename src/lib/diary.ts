@@ -28,7 +28,8 @@ const schema = z.object({
   mood: text(80).optional().catch(undefined),
   tags: z.preprocess((t) => (typeof t === 'string' ? t.split(',') : t), z.array(text(30))).transform(cleanTags).catch([]),
   picture: z.string().optional().catch(undefined),
-  alt: text(300).catch(''),
+  // Older saves could write the word "undefined" here when there was nothing to say.
+  alt: z.preprocess((v) => (v == null || v === 'undefined' ? '' : v), text(300)).catch(''),
   caption: text(120).optional().catch(undefined),
   pressed: z.enum(plants).optional().catch(undefined),
   keepsakes: z.array(keepsake).catch([]),

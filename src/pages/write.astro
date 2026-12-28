@@ -1,15 +1,18 @@
 ---
-import Layout from '../layouts/Layout.astro'; import Art from '../components/Art.astro'; import Meadow from '../components/Meadow.astro'; import Doodle from '../components/Doodle.astro'; import Scribble from '../components/Scribble.astro';
-import { getPage, pictureUrl } from '../lib/diary'; import { samples, stickerWords, toHtml } from '../lib/pens'; import { canWrite } from '../lib/guard'; import { plantNames, plants, skies, skyNames, stickerNames } from '../lib/marks';
+import Layout from '../layouts/Layout.astro'; import Art from '../components/Art.astro'; import Meadow from '../components/Meadow.astro'; import Doodle from '../components/Doodle.astro'; import Scribble from '../components/Scribble.astro'; import Stamp from '../components/Stamp.astro';
+import { getPage, pictureUrl } from '../lib/diary'; import { drawings, samples, toHtml } from '../lib/pens'; import { arts, isFree } from '../lib/free'; import { canWrite } from '../lib/guard'; import { plantNames, plants, skies, skyNames, stickerNames } from '../lib/marks';
 const mine = canWrite(Astro.request), id = Astro.url.searchParams.get('id');
 const page = id ? await getPage(id) : undefined;
 if (id && !page) return Astro.rewrite('/404');
 if (!mine) Astro.response.status = 403;
-const d = new Date(), today = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10), html = page?.kind === 'html';
+const d = new Date(), today = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10), html = page?.kind === 'html', free = page ? !html && isFree(page.body) : true;
+const face = page ?? { id: 'new', date: today, plant: 'poppy', ink: 'rose' } as NonNullable<typeof page>;
 ---
 <Layout title={page ? 'Change a page' : 'Write'} hidden>
 {!mine ? <div class="leaf"><div class="blank"><Art name="gentian" class="plant" /><h1>This pen stays at home</h1><p>Pages can only be written on the computer the diary lives on.</p><a class="button" href="/">Back to the diary</a></div></div> :
-<form class="spread write" method="post" action="/api/save" enctype="multipart/form-data" data-astro-reload data-id={page?.id ?? ''}>
+<>
+<div class="leaf views" role="group" aria-label="What to show"><button type="button" data-view="write"><Doodle id="pencil" /> Write</button><button type="button" data-view="both"><Doodle id="book-open" /> Side by side</button><button type="button" data-view="read"><Doodle id="search" /> See the page</button></div>
+<form class="spread write" method="post" action="/api/save" enctype="multipart/form-data" data-astro-reload data-id={page?.id ?? ''} data-picture={page?.picture}>
   <div class="leaf ruled">
     <header class="page-head"><Art name="stroke-rose" class="brush" eager /><h1>{page ? 'Change this page' : 'Dear diary,'}</h1></header>
     {page && <input type="hidden" name="id" value={page.id} />}
@@ -17,21 +20,52 @@ const d = new Date(), today = new Date(d.getTime() - d.getTimezoneOffset() * 600
     <div class="row"><div class="field grow"><label for="title">What to call it</label><input id="title" name="title" maxlength="120" value={page?.title} autocomplete="off" placeholder="the day in a few words" /></div>
     <div class="field"><label for="date">The day</label><input id="date" name="date" type="date" required value={page?.date ?? today} /></div></div>
     <fieldset class="how"><legend>How it goes in</legend>
-      <label><input type="radio" name="how" value="text" checked={!html} /><span><Doodle id="pencil" /> Write it here</span></label>
-      <label><input type="radio" name="how" value="file" checked={html} /><span><Doodle id="scissors" /> Paste in an HTML file</span></label></fieldset>
-    <div class="field by-text"><label for="text">The page</label><div class="pens" role="group" aria-label="Pens"><button type="button" data-wrap="**" title="Bold (Ctrl B)"><b>bold</b></button><button type="button" data-wrap="*" title="Slanted (Ctrl I)"><i>slanted</i></button><button type="button" data-wrap="=="><mark>circled</mark></button><button type="button" data-start="&gt; ">quote</button><button type="button" data-start="- ">list</button><button type="button" data-wrap="^^">marker</button><button type="button" data-start="- [ ] ">to do</button><button type="button" data-line="---">divider</button><button type="button" data-read aria-pressed="false">read it back</button></div><div class="writing readback" data-readback tabindex="-1" hidden></div><textarea id="text" name="text" rows="12" placeholder="Today…">{html ? '' : page?.body}</textarea><p class="hint"><span data-count></span>{html && ' Writing here replaces the HTML page.'}</p>
-      <details class="pen-box"><summary>More pens and papers</summary><p class="hint">Stickers to write between colons: {stickerWords.join(', ')}. Slips can be note, idea, love, careful, todo, song, sleep or food.</p><ul>{samples.map(([name, text]) => <li><div class="pen-name"><b>{name}</b><button class="button quiet" type="button" data-put={text} aria-label={`Put in: ${name}`}>put it in</button></div><p class="how-to">{text}</p>{name !== 'A picture' && <div class="writing" set:html={toHtml(text)} />}</li>)}</ul></details></div>
+      <label><input type="radio" name="how" value="free" checked={free} /><span><Doodle id="scissors" /> Put things anywhere</span></label>
+      <label><input type="radio" name="how" value="text" checked={!html && !free} /><span><Doodle id="pencil" /> Write it in lines</span></label>
+      <label><input type="radio" name="how" value="file" checked={html} /><span><Doodle id="book-open" /> Paste in an HTML file</span></label></fieldset>
+    <div class="field by-text"><label for="text">The page</label><div class="pens" role="group" aria-label="Pens"><button type="button" data-wrap="**" title="Bold (Ctrl B)"><b>bold</b></button><button type="button" data-wrap="*" title="Slanted (Ctrl I)"><i>slanted</i></button><button type="button" data-wrap="==" title="Circled"><mark>circled</mark></button><button type="button" data-wrap="^^" title="Marker"><span class="marker">marker</span></button><button type="button" data-start="&gt; ">quote</button><button type="button" data-start="- ">list</button><button type="button" data-start="- [ ] ">to do</button><button type="button" data-line="--- vine ---">vine</button>
+        <span class="pots">{['red', 'blue', 'green', 'gold', 'purple', 'pink'].map((c) => <button type="button" class={`pot pen-${c}`} data-wrap={`{${c}: `} data-close="}" aria-label={`${c} pen`} title={`${c} pen`} />)}</span></div>
+      <div class="paper-pad"><textarea id="text" name="text" rows="12" placeholder="Today…">{html ? '' : page?.body}</textarea><div class="hints" role="group" aria-label="Suggestions" hidden></div></div><p class="hint grown"><Doodle id="a-plant" size="3.4rem" class="sprout" /><span><span data-count></span>{html && ' Writing here replaces the HTML page.'}<br />Type <kbd>/</kbd> on a new line for papers, or <kbd>:</kbd> for drawings.</span></p>
+      <details class="pen-box"><summary><Doodle id="s-key" size="1.7rem" /> The drawer of drawings</summary><div><div class="find"><label for="find-drawing">Look for one</label><input id="find-drawing" type="search" autocomplete="off" placeholder="cat, chai, moon" /></div>
+        <div class="sheet named">{drawings.map((d) => <button type="button" data-draw={d.word} title={`:${d.word}:`} aria-label={`Put in: ${d.name}`}><svg class="doodle" viewBox="0 0 48 48" aria-hidden="true"><use href={d.href}></use></svg><small>{d.word}</small></button>)}</div><p class="hint" data-none hidden>Nothing by that name in the drawer.</p></div></details>
+      {Object.entries(samples).map(([group, list], n) => <details class="pen-box"><summary><Doodle id={['a-pencil', 's-chat', 's-check', 'a-stupa'][n]} size="1.7rem" /> {group}</summary><ul>{list.map(([name, text]) => <li><div class="pen-name"><b>{name}</b><button class="button quiet" type="button" data-put={text} aria-label={`Put in: ${name}`}>put it in</button></div><p class="how-to">{text}</p>{!/picture|photos/.test(name) && <div class="writing" set:html={toHtml(text)} />}</li>)}</ul></details>)}</div>
     <div class="field by-file"><label for="page">HTML file</label><input id="page" name="page" type="file" accept=".html,.htm,text/html" /><p class="hint">{html ? 'Leave this empty to keep the page as it is.' : 'It keeps its own look. Pictures and styles need to be inside the file, or online.'}</p></div>
     <div class="save"><button class="button big"><Doodle id="heart" /> {page ? 'Save the changes' : 'Keep this page'}</button><a href={page ? `/pages/${page.id}` : '/'}>Never mind</a><span class="draft" role="status"></span></div>
     <Meadow plants={['gentian', 'california-poppy', 'fern', 'columbine', 'poppy']} />
   </div>
+  <section class="leaf loose" aria-label="Your page">
+    <p class="loose-tip"><b>Double-tap</b> an empty spot to write there. <b>Drag</b> anything to move it. On a phone, hold it for a moment first.</p>
+    <div class={`free ink-${page?.ink ?? 'rose'}`}><div class="board"></div></div>
+    <p class="sr" role="status" data-free-said></p><template data-stamp><Stamp page={face} /></template>
+    <div class="bench">
+      <div class="chest" data-chest="papers" hidden><div class="chest-in papers"></div></div>
+      <div class="chest" data-chest="drawings" hidden><input type="search" aria-label="Look for a drawing" placeholder="cat, chai, moon" autocomplete="off" /><div class="chest-in small"></div></div>
+      <div class="chest" data-chest="bits" hidden><div class="chest-in">{Object.entries(arts).map(([a, name]) => <button type="button" data-art={a} aria-label={`Put on: ${name}`} title={name}><Art name={a} /></button>)}</div></div>
+      <div class="chest photo-words" data-chest="photo" hidden><label>Written under it<input data-caption maxlength="120" autocomplete="off" /></label><label>What it shows, for anyone who can't see it<input data-alt maxlength="300" autocomplete="off" /></label></div>
+      <div class="tools" role="toolbar" aria-label="Things to put on the page">
+        <button type="button" data-add="words"><Doodle id="pencil" /><small>words</small></button><button type="button" data-open="papers"><Doodle id="s-chat" /><small>papers</small></button><button type="button" data-open="drawings"><Doodle id="a-cat" /><small>drawings</small></button><button type="button" data-open="bits"><Doodle id="s-rhododendron" /><small>tape, flowers</small></button><label class="as-button"><input type="file" accept="image/*" multiple data-photos /><Doodle id="camera" /><small>photos</small></label>
+        <span class="gap"></span><button type="button" data-do="undo" aria-label="Undo" title="Undo (Ctrl Z)"><Scribble kind="arrow" class="back" /></button><button type="button" data-do="redo" aria-label="Redo" title="Redo (Ctrl Shift Z)"><Scribble kind="arrow" /></button><button class="save-it" title="Save (Ctrl S)"><Doodle id="heart" /><small>save</small></button>
+      </div>
+      <div class="tools chosen" role="toolbar" aria-label="The piece you picked" hidden>
+        <button type="button" data-do="edit"><Doodle id="pencil" /><small>edit</small></button><button type="button" data-do="smaller" aria-label="Smaller"><b>−</b><small>smaller</small></button><button type="button" data-do="bigger" aria-label="Bigger"><b>+</b><small>bigger</small></button><button type="button" data-do="left" aria-label="Turn left"><b>↺</b><small>turn</small></button><button type="button" data-do="right" aria-label="Turn right"><b>↻</b><small>turn</small></button>
+        <button type="button" data-do="front"><b>▲</b><small>to front</small></button><button type="button" data-do="back"><b>▼</b><small>to back</small></button><button type="button" data-do="copy"><Doodle id="leaf" /><small>copy</small></button><button type="button" data-do="bin"><Doodle id="trash" /><small>remove</small></button>
+        <span class="pots">{['', 'red', 'blue', 'green', 'gold', 'purple', 'pink'].map((c) => <button type="button" class={`pot ${c ? `pen-${c}` : 'ink'}`} data-pen={c} aria-label={`${c || 'ink'} pen`} title={`${c || 'ink'} pen`} />)}</span><button type="button" data-do="done"><Doodle id="s-check" /><small>done</small></button>
+      </div>
+    </div>
+  </section>
+  <section class="leaf look" aria-label="How the page will look"><div class={`look-in entry ink-${page?.ink ?? 'rose'}`} tabindex="-1">
+    <header class="entry-head"><Art name={`splash-${page?.ink ?? 'rose'}`} class="wash" /><p class="when"><span data-look="date"></span> <svg class="sky-mark" viewBox="0 0 32 32" aria-hidden="true" hidden><use href="#sun"></use></svg></p><h1 data-look="title"></h1><Scribble kind="underline" /><p class="mood" data-look="mood" hidden></p></header>
+    <figure class="snap" data-look="photo" hidden><i class="strip" aria-hidden="true"></i><img alt="" /><span></span></figure>
+    <div class="writing" data-readback></div><div class="sticker-strip" data-look="stickers" aria-hidden="true" hidden></div>
+    <iframe data-look="file" title="Your HTML page" sandbox="allow-scripts" hidden></iframe>
+  </div></section>
   <div class="leaf side">
     <Art name="ink-blue" class="blot" />
     <fieldset class="picks skies scrap paper-grid"><legend>The sky was</legend><label><input type="radio" name="weather" value="" checked={!page?.weather} /><span><Doodle id="search" /><small>Didn't look</small></span></label>
       {skies.map((s) => <label><input type="radio" name="weather" value={s} checked={page?.weather === s} /><span><svg viewBox="0 0 32 32" aria-hidden="true"><use href={`#${s}`}></use></svg><small>{skyNames[s]}</small></span></label>)}</fieldset>
     <div class="field"><label for="mood">Feeling</label><input id="mood" name="mood" maxlength="80" value={page?.mood} autocomplete="off" placeholder="slow and content" /></div>
     <div class="field"><label for="tags">About</label><input id="tags" name="tags" value={page?.tags.join(', ')} autocomplete="off" autocapitalize="none" placeholder="home, walks" /><p class="hint">Put commas between them.</p></div>
-    <div class="field"><label for="photo">A picture</label><img class="preview" src={page?.picture && pictureUrl(page.picture)} alt="" hidden={!page?.picture} /><input id="photo" name="photo" type="file" accept="image/*" />
+    <div class="field own-picture"><label for="photo">A picture</label><img class="preview" src={page?.picture && pictureUrl(page.picture)} alt="" hidden={!page?.picture} /><input id="photo" name="photo" type="file" accept="image/*" />
       {page?.picture && <label class="tick"><input type="checkbox" name="drop" value="1" /> Take the old picture out</label>}</div>
     <div class="with-photo"><div class="field"><label for="caption">Written under it</label><input id="caption" name="caption" maxlength="120" value={page?.caption} /></div>
     <div class="field"><label for="alt">What it shows</label><input id="alt" name="alt" maxlength="300" value={page?.alt} /><p class="hint">For anyone who can't see it.</p></div></div>
@@ -40,6 +74,6 @@ const d = new Date(), today = new Date(d.getTime() - d.getTimezoneOffset() * 600
     <fieldset class="tray scrap paper-pink"><legend>Stickers</legend><div class="sticker-strip"></div><p class="hint" role="status" data-said>Tap one to stick it on, then drag it about.</p>
       <div class="sheet">{Object.entries(stickerNames).map(([s, name]) => <button type="button" data-sticker={s} aria-label={name}><Doodle id={s} size="2.2rem" /></button>)}</div><input type="hidden" name="stickers" value={JSON.stringify(page?.stickers ?? [])} /></fieldset>
   </div>
-</form>}
+</form></>}
 </Layout>
 <script>import '../scripts/write';</script>

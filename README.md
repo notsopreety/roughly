@@ -53,20 +53,45 @@ You can also put files in `diary/` yourself. They show up when you reload:
   Styles and pictures must be inside the file or online. Use `font-family: Caveat` for the diary's handwriting.
   The same details can go in a comment on the first line: `<!-- diary` … `-->`.
 
-### More pens and papers
+### Put things anywhere
 
-**Write → More pens and papers** shows all of these, with a button that puts each one in.
+New pages are free pages. Double-tap an empty spot to write there, and drag words, photos, papers, drawings, tape, the title or the stamp wherever you like. On a phone, hold a piece for a moment, then drag; two fingers turn and stretch it. Photos can be dropped or pasted straight onto the page.
+
+| Key | Does |
+| --- | --- |
+| arrows (Shift for bigger steps) | move the piece |
+| `+` `-` and `[` `]` | size and turn |
+| Enter, Delete, Ctrl D | edit, remove, copy |
+| Ctrl Z, Ctrl Shift Z, Ctrl S | undo, redo, save |
+
+It is still a plain `.md` file. Each piece has a line above it, `<!-- at 8 24, wide 60, turn -2 -->`, in hundredths of the page's width. Photos go in `diary/pictures/` as soon as they are put on, even if the page is never saved.
+
+To write from top to bottom instead, choose **Write it in lines**. An older page opens that way, and **Put things anywhere** sets its pieces loose.
+
+### Writing it in lines
+
+The page shows itself as you write: **Write**, **Side by side** (on wide screens) or **See the page**.
+Type `/` on a new line to pick a paper and `:` to pick a drawing; Tab takes the first one. Ctrl S saves. Enter carries a list on.
+
+### Pens and papers
+
+Everything below is on the Write page with a button that puts it in.
 
 | Type | Get |
 | --- | --- |
 | `==circled==` `^^marker^^` `++wavy++` `~~crossed~~` | marks on the words |
 | `{red: words}` | coloured pen: red, blue, green, gold, purple, pink |
+| `{wave: words}` | letters that act: wave, jump, shake, rainbow, cutout |
+| `{big: words}` | big, tiny, box, stamp, tape, glow |
+| `{नमस्ते\|namaste}` `-->` `<--` | small words above, drawn arrows |
 | `%%hidden%%` | scribbled over until tapped. Still readable in the page's code, so not for real secrets |
-| `^[a small note]` `[[Ctrl]]` `:coffee:` | squeezed-in note, key, moving sticker |
+| `^[a small note]` `[[Ctrl]]` `:coffee:` | squeezed-in note, key, drawing |
 | `- [x] done` | drawn tick box |
-| `> [!idea] Title` | a slip: note, idea, love, careful, todo, song, sleep, food |
-| `::: sticky Title` … `:::` | sticky, letter, torn, chalk, fold, two |
-| `::: receipt` with `Tea \| Rs 40` lines | receipt, mixtape, timeline, rate |
+| `> [!idea] Title` | a slip: note, idea, love, careful, todo, song, sleep, food, movie, book, game, win, sad, travel, home, study, code, question, secret, dream, birthday, money, thanks, sun |
+| `::: sticky Title` … `:::` | sticky, letter, envelope, postcard, card, torn, napkin, chalk, frame, bubble, thought, banner, fold, two |
+| `::: receipt` with `Tea \| Rs 40` lines | receipt, ticket, mixtape, timeline, route, chat, rate, bars, habits (`x--x`), week (happy, love, okay, sad, sleepy, angry, sick), countdown (`08-11` or `2027-08-11`), photos |
+| `::: draw` with names | a row of big drawings |
+| `--- vine ---` | a drawn line: vine, hearts, grass, bunting, loops, lights, paws, stitches, birds |
 
 To make it yours, change the name and introduction in `src/site.ts`, then delete the sample pages.
 
