@@ -1,6 +1,9 @@
+import { navigate } from 'astro:transitions/client';
+
 type Stuck = { id: string; x: number; y: number; turn: number };
-const form = document.querySelector<HTMLFormElement>('form.write');
-if (form) {
+document.addEventListener('astro:page-load', () => {
+  const form = document.querySelector<HTMLFormElement>('form.write');
+  if (!form) return;
   const $ = <T extends HTMLElement>(q: string) => form.querySelector<T>(q)!;
   const key = `roughly-draft:${form.dataset.id || 'new'}`, note = $('.draft'), problem = $('.problem'), strip = $('.sticker-strip'), said = $('[data-said]');
   const hidden = $<HTMLInputElement>('[name=stickers]');
@@ -120,10 +123,10 @@ if (form) {
     try {
       const r = await fetch(form.action, { method: 'POST', body: data });
       if (!r.ok) throw new Error(await r.text());
-      saved = true; clearTimeout(timer); localStorage.removeItem(key); location.href = r.url;
+      saved = true; clearTimeout(timer); localStorage.removeItem(key); navigate(r.url);
     } catch (err) {
       note.textContent = ''; button.disabled = false;
       complain(err instanceof TypeError ? "The diary isn't answering. Check it is still running, then try again. Your words are kept here." : (err as Error).message);
     }
   });
-}
+});

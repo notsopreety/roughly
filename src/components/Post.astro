@@ -10,7 +10,7 @@ const href = `/pages/${encodeURIComponent(page.id)}`, tilt = tilts[n % 4];
 <article class={`post ink-${page.ink} lay-${n % 3}`}>
   <header>
     <Art name={`stroke-${page.ink}`} class="brush" eager />
-    <div><h2><a href={href}>{page.title}</a></h2>
+    <div><h2><a href={href} data-astro-prefetch="viewport">{page.title}</a></h2>
       <p class="when"><time datetime={page.date}>{longDate(page.date)}</time>{page.weather && <Sky sky={page.weather} named />}</p></div>
     <Stamp page={page} />
   </header>

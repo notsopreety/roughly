@@ -1,0 +1,10 @@
+---
+// A string with little lights on it. `sag` is how far the middle hangs, set in CSS as --sag.
+interface Props { bulbs?: number; class?: string }
+const { bulbs = 9, class: c } = Astro.props;
+const at = Array.from({ length: bulbs }, (_, i) => (i + 0.5) / bulbs);
+---
+<div class:list={['lights', c]} aria-hidden="true">
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0Q50 200 100 0" /></svg>
+  {at.map((t, i) => <i class={`bulb b${i % 4}`} style={`left:${(t * 100).toFixed(1)}%;top:${(400 * t * (1 - t)).toFixed(1)}%;--w:${((i * 37) % 23) / 10}s`}></i>)}
+</div>

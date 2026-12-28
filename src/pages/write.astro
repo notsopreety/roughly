@@ -7,9 +7,9 @@ if (id && !page) return Astro.rewrite('/404');
 if (!mine) Astro.response.status = 403;
 const d = new Date(), today = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10), html = page?.kind === 'html';
 ---
-<Layout title={page ? 'Change a page' : 'Write'}>
+<Layout title={page ? 'Change a page' : 'Write'} hidden>
 {!mine ? <div class="leaf"><div class="blank"><Art name="gentian" class="plant" /><h1>This pen stays at home</h1><p>Pages can only be written on the computer the diary lives on.</p><a class="button" href="/">Back to the diary</a></div></div> :
-<form class="spread write" method="post" action="/api/save" enctype="multipart/form-data" data-id={page?.id ?? ''}>
+<form class="spread write" method="post" action="/api/save" enctype="multipart/form-data" data-astro-reload data-id={page?.id ?? ''}>
   <div class="leaf ruled">
     <header class="page-head"><Art name="stroke-rose" class="brush" eager /><h1>{page ? 'Change this page' : 'Dear diary,'}</h1></header>
     {page && <input type="hidden" name="id" value={page.id} />}

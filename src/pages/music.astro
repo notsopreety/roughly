@@ -1,0 +1,121 @@
+---
+import Layout from '../layouts/Layout.astro'; import Art from '../components/Art.astro'; import Scribble from '../components/Scribble.astro'; import Lights from '../components/Lights.astro'; import Peg from '../components/Peg.astro';
+import { getMusic, tiny, type Song } from '../lib/music'; import { me } from '../me'; import { site } from '../site';
+const { recent, songs, artists, genres, whole } = await getMusic(), top = songs.slice(0, 10), first = recent[0] ?? songs[0];
+// What was played changes all day, so the CDN keeps this page for minutes, not until the next deploy.
+Astro.response.headers.set('Vercel-CDN-Cache-Control', whole ? 'max-age=300, stale-while-revalidate=86400' : 'max-age=20');
+const most = Math.max(...genres.map((g) => g.count), 1), inks = ['rose', 'sky', 'sage', 'ochre', 'plum'];
+const moves = { up: ['up', 'M4 16C8 12 10 8 12 3c3 5 5 9 9 13'], down: ['down', 'M4 6c4 4 6 8 8 13 3-5 5-9 9-13'], new: ['new', ''], same: ['', ''] } as const;
+// "2 hours ago" is worked out in the browser. This is what shows until then.
+const when = new Intl.DateTimeFormat(site.language, { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kathmandu' });
+const clip = (s: Song) => ({ 'data-clip': s.clip, 'data-name': s.name, 'data-by': s.artists, 'data-cover': s.cover, 'data-link': s.link });
+const any = recent.length + songs.length + artists.length > 0;
+---
+<Layout title="Listening booth" description={`What ${me.name} has been playing this week: ${artists.slice(0, 4).map((a) => a.name).join(', ') || 'songs, artists and genres'}. Press a sleeve to hear a bit.`} share="music">
+  <div class="leaf music">
+    <header class="music-head"><Art name="splash-plum" class="wash" eager /><div><h1>Listening booth</h1><p>What's been going round this week. Press a sleeve to hear thirty seconds of it.</p></div></header>
+    {!any ? <div class="blank"><Art name="mushroom" class="plant" /><h2>The record player is resting</h2><p>Spotify isn't answering right now. Try again in a few minutes.</p></div> : <>
+    <section class="deck" data-id={site.discordId} aria-label="Record player">
+      <div class="player" aria-hidden="true">
+        <svg viewBox="0 0 420 330" stroke="#2b2119" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M14 34c130-10 262-10 392 0 6 88 6 172 0 258-130 9-262 9-392 0-6-86-6-170 0-258z" fill="#b97b45" /><path d="M28 48c122-8 242-8 364 0M28 88c122-7 240-9 364-2M30 236c120 7 240 7 360 0M28 278c122 7 242 7 364 0" stroke="#8a5529" stroke-width="2.5" fill="none" opacity=".55" />
+          <path d="M44 296v18h34v-16M342 298v16h34v-18" fill="#4a2f1c" /><circle cx="164" cy="164" r="122" fill="#3a2a20" />
+          <circle cx="356" cy="246" r="17" fill="#f1cf87" /><path d="M356 246l8-10" /><circle cx="312" cy="256" r="9" fill="#d86f6a" />
+        </svg>
+        <div class="vinyl"><img src={first?.cover} alt="" referrerpolicy="no-referrer" /></div>
+        <svg class="arm" viewBox="0 0 420 330" stroke="#2b2119" stroke-linejoin="round" stroke-linecap="round"><circle cx="352" cy="74" r="25" fill="#d8d2c6" stroke-width="4" /><path d="M352 74c4 52-2 92-30 128" fill="none" stroke="#2b2119" stroke-width="13" /><path d="M352 74c4 52-2 92-30 128" fill="none" stroke="#efe9dd" stroke-width="6" /><path d="M328 192l-20 24 12 9 18-25z" fill="#d86f6a" stroke-width="4" /><circle cx="352" cy="74" r="9" fill="#8d8778" stroke-width="4" /></svg>
+      </div>
+      <div class="playing scrap paper-white"><i class="strip" aria-hidden="true"></i>
+        <p class="state" aria-live="polite">{recent[0] ? 'last on the player' : 'on the player'}</p>
+        <h2>{first?.name}</h2><p class="by">{first?.artists}</p>
+        <div class="groove" aria-hidden="true"><i></i></div>
+        <p class="deck-buttons"><button class="button" type="button" data-main hidden={!first?.clip} {...(first ? clip(first) : {})}>Play a bit</button><a class="button quiet" href={first?.link} target="_blank" rel="noopener">Open in Spotify</a></p>
+        <p class="oops" role="status"></p>
+      </div>
+    </section>
+
+    {top.length > 0 && <section><h2 class="sec">on repeat</h2><Scribble kind="underline" />
+      <ol class="crate">{top.map((s, i) => <li class={`ink-${inks[i % 5]}`}>
+        <button class="sleeve" type="button" disabled={!s.clip} {...clip(s)} aria-label={s.clip ? `Play a bit of ${s.name}` : `${s.name}, no preview`}><i class="disc" aria-hidden="true"></i><img src={s.cover} alt="" width="300" height="300" loading="lazy" decoding="async" referrerpolicy="no-referrer" /><b aria-hidden="true">{s.place}</b></button>
+        <p><a href={s.link} target="_blank" rel="noopener">{s.name}</a><span>{s.artists}</span>{s.move !== 'same' && <small class={`move ${s.move}`}>{s.move === 'new' ? 'new this week' : <><svg viewBox="0 0 25 22" aria-hidden="true"><path d={moves[s.move][1]} /></svg> going {s.move}</>}</small>}</p></li>)}</ol></section>}
+
+    {artists.length > 0 && <section class="gig"><h2 class="sec">who's been singing</h2><Scribble kind="underline" />
+      <Lights bulbs={14} />
+      <ul class="faces">{artists.slice(0, 8).map((a, i) => <li style={`--drop:${(4 * ((i + 0.5) / 8) * (1 - (i + 0.5) / 8)).toFixed(3)};--tilt:${[-2, 1.5, -1, 2.2, -1.6, 1.2, -2.2, 1.8][i]}deg`}><a class="polaroid" href={a.link} target="_blank" rel="noopener"><Peg /><img src={a.image} alt="" width="160" height="160" loading="lazy" decoding="async" referrerpolicy="no-referrer" /><span class="said"><b>{a.name}</b></span></a></li>)}</ul></section>}
+
+    <div class="music-foot">
+      {recent.length > 0 && <section class="till"><h2>played lately</h2><ol>{recent.slice(0, 9).map((s) => <li><span class="torn"><img src={tiny(s.cover)} alt="" width="64" height="64" decoding="async" referrerpolicy="no-referrer" /></span><div><a href={s.link} target="_blank" rel="noopener">{s.name}</a><span>{s.artists}</span></div><time datetime={s.at}>{when.format(new Date(s.at))}</time></li>)}</ol><p>thank you for listening</p></section>}
+      {genres.length > 0 && <section class="moods"><h2 class="sec">mostly</h2><Scribble kind="underline" /><ul>{genres.slice(0, 12).map((g, i) => <li class={`ink-${inks[i % 5]}`} style={`--big:${(g.count / most).toFixed(2)};--tilt:${[-2, 1, -1, 2, 0][i % 5]}deg`}>{g.name}</li>)}</ul><Art name="robin" class="robin" /></section>}
+    </div></>}
+  </div>
+</Layout>
+<script>
+  import { onPage } from '../scripts/page';
+  import { clock, onPresence, type Song } from '../scripts/presence';
+
+  onPage<HTMLElement>('.music', (page, signal) => {
+    // A cover that won't come gets a drawn note instead.
+    const note = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 76 76"><path fill="#f1cf87" d="M-14-14h76v76h-76z"/><path d="M17 36V12c7-1 14-3 21-5v24M17 19c7-1 14-3 21-5M17 36c0 4-3 6-6 6s-5-2-5-5 3-5 6-5 5 1 5 4zM38 31c0 4-3 6-6 6s-5-2-5-5 3-5 6-5 5 1 5 4z" fill="none" stroke="#2b2f4a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>')}`;
+    page.querySelectorAll('img[referrerpolicy]').forEach((el) => {
+      const img = el as HTMLImageElement, swap = () => { if (img.src !== note) img.src = note; };
+      img.addEventListener('error', swap); if (img.complete && img.src && !img.naturalWidth) swap();
+    });
+    const ago = new Intl.RelativeTimeFormat(document.documentElement.lang, { numeric: 'auto', style: 'short' });
+    const since = () => page.querySelectorAll('time').forEach((t) => {
+      const m = Math.round((Date.parse(t.dateTime) - Date.now()) / 60000);
+      t.textContent = m > -60 ? ago.format(Math.min(-1, m), 'minute') : m > -1440 ? ago.format(Math.round(m / 60), 'hour') : ago.format(Math.round(m / 1440), 'day');
+    });
+    since(); const every = setInterval(since, 60000);
+
+    const deck = page.querySelector<HTMLElement>('.deck');
+    if (!deck) return clearInterval(every);
+    const $ = <T extends HTMLElement>(q: string) => deck.querySelector<T>(q)!, main = $<HTMLButtonElement>('[data-main]'), bar = $('.groove i'), oops = $('.oops');
+    const clips = [...page.querySelectorAll<HTMLButtonElement>('[data-clip]')], audio = new Audio();
+    let live: Song | null = null, liveClip = '', on: HTMLButtonElement | null = null;
+    const last = { ...main.dataset, state: $('.state').textContent! };
+
+    function face(name = '', by = '', cover = '', link = '', state = '') {
+      $('h2').textContent = name; $('.by').textContent = by; $('.state').textContent = state;
+      if (cover.startsWith('https://')) $<HTMLImageElement>('.vinyl img').src = cover;
+      const a = $<HTMLAnchorElement>('a.button'); a.hidden = !link; if (link) a.href = link;
+    }
+    /** What the player shows when nothing is being previewed: the live song, or else the last one. */
+    function rest() {
+      if (live) face(live.song, live.artist.replaceAll(';', ','), live.album_art_url, live.track_id && `https://open.spotify.com/track/${live.track_id}`, 'playing right now, for real');
+      else face(last.name, last.by, last.cover, last.link, last.state);
+      const now = live ? { clip: liveClip, name: live.song, by: live.artist.replaceAll(';', ','), cover: live.album_art_url ?? '', link: live.track_id ? `https://open.spotify.com/track/${live.track_id}` : '' }
+        : { clip: last.clip ?? '', name: last.name, by: last.by, cover: last.cover, link: last.link };
+      Object.assign(main.dataset, now); main.hidden = !now.clip; bar.style.width = '0';
+    }
+    /** Any song's thirty seconds: from a sleeve on this page if it has one, or else looked up. */
+    async function find(track?: string) {
+      if (!track) return '';
+      const here = clips.find((b) => b !== main && b.dataset.clip && b.dataset.link?.includes(track))?.dataset.clip;
+      return here ?? (await fetch(`/api/clip?track=${track}`, { signal }).then((r) => r.json()).then((j) => j.clip ?? '').catch(() => ''));
+    }
+    const mark = () => { deck.classList.toggle('spin', Boolean(on) || Boolean(live)); clips.forEach((b) => b !== main && b.setAttribute('aria-pressed', String(b === on))); main.textContent = on ? 'Stop' : 'Play a bit'; };
+    function stop() { audio.pause(); on = null; rest(); mark(); }
+    async function play(b: HTMLButtonElement) {
+      if (on && (b === on || b === main)) return stop();
+      const { clip, name, by, cover, link } = b.dataset;
+      if (!clip) return;
+      on = b; oops.textContent = ''; face(name, by, cover, link, 'just a bit of'); main.hidden = false; mark();
+      audio.src = clip; audio.volume = 0.8;
+      try { await audio.play(); } catch (e) { if (on === b && (e as Error).name !== 'AbortError') { stop(); oops.textContent = "That one won't play here. Try it in Spotify."; } }
+    }
+    clips.forEach((b) => b.addEventListener('click', () => play(b)));
+    audio.addEventListener('ended', stop);
+    const move = () => {
+      if (on) bar.style.width = `${(100 * audio.currentTime) / (audio.duration || 30)}%`;
+      else if (live) { const { start, end } = live.timestamps, whole = end - start, at = Math.min(whole, Date.now() - start); bar.style.width = `${(100 * at) / whole}%`; $('.state').textContent = `playing right now, ${clock(at)} of ${clock(whole)}`; }
+    };
+    const tick = setInterval(move, 500);
+    onPresence(deck.dataset.id!, (p) => { const was = live?.track_id; live = p.listening_to_spotify ? p.spotify : null; if (was === live?.track_id) return;
+      liveClip = ''; if (!on) { rest(); mark(); move(); }
+      const track = live?.track_id;
+      find(track).then((c) => { if (!c || track !== live?.track_id) return; liveClip = c; if (!on) { rest(); mark(); move(); } });
+    }, signal);
+    if (!last.clip) find(last.link?.match(/track\/(\w{22})/)?.[1]).then((c) => { if (c) { last.clip = c; if (!on && !live) rest(); } });
+    signal.addEventListener('abort', () => { audio.pause(); audio.removeAttribute('src'); clearInterval(tick); clearInterval(every); });
+  });
+</script>

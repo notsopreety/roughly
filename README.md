@@ -59,13 +59,24 @@ To keep a backup, copy the `diary/` folder. To keep it out of a public repositor
 After that, write here with `pnpm diary`, then commit and push. The new page is online once Vercel has rebuilt.
 
 Writing is switched off online, because Vercel can't keep files that are saved there.
-**Anyone with the address can read the diary.** Search engines are asked to stay out; `searchable` in `src/site.ts` changes that.
+**Anyone with the address can read the diary**, and search engines may list it. Set `searchable: false` in `src/site.ts` to ask them to stay out.
+If you use your own domain, put it in `url` in the same file, so links, the sitemap and share pictures point to it.
+
+## The other pages
+
+- **Pictures** is made from the photos in your pages.
+- **Music** reads the address in `spotifyApi` (`src/site.ts`). It is refreshed every five minutes or so. If the address doesn't answer, the page says so. The short clip of a live song comes from Spotify's own embedded player.
+- **The window** on Diary and Me is live from Discord through [Lanyard](https://github.com/Phineas/lanyard), using `discordId`. It only works while that account is in Lanyard's Discord server.
+- **Me** is written in `src/me.ts`.
+
+For search and sharing there are `/sitemap.xml`, `/robots.txt`, `/rss.xml` and a drawn share picture for every page at `/og/<page>.png`.
 
 ## Credits
 
 - Pressed plants and butterflies: old botanical plates, public domain or CC0, from the Met (columbine), Rawpixel (California poppy), the Biodiversity Heritage Library on Flickr (fern, mushroom) and Flickr collections (the rest).
 - Robin and birds on a branch: Rawpixel, CC0. Shells: *Conus Gloria Maris* plate, Flickr, public domain.
 - Paper: ambientCG, CC0. Wood: Poly Haven, CC0.
+- The cat: [oneko.js](https://github.com/adryd325/oneko.js) by adryd, MIT. `cat: false` in `src/site.ts` sends it home.
 - Line doodles: [Doodle Icons](https://github.com/oreo-design/doodle-icons) by Nicole Tang, MIT.
 - Fonts: Caveat, Reenie Beanie and Shadows Into Light, SIL Open Font License.
 - Watercolours, ink, torn paper, washi tape, wax seals, lace, cloth, pictures, weather marks and colour stickers were made for this diary.

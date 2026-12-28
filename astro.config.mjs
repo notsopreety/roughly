@@ -16,5 +16,7 @@ export default defineConfig({
   adapter: process.env.VERCEL ? vercel({ includeFiles: diary() }) : node({ mode: 'standalone' }),
   // src/lib/guard.ts does this check, including the port and "only from this computer".
   security: { checkOrigin: false },
+  // Pages are fetched when you point at a link. src/scripts/warm.ts fetches the main ones ahead of time.
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   devToolbar: { enabled: false },
 });

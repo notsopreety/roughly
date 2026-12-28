@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro'; import Art from '../components/Art.astro'; import Scribble from '../components/Scribble.astro'; import Presence from '../components/Presence.astro'; import Meadow from '../components/Meadow.astro'; import Doodle from '../components/Doodle.astro';
+import { me } from '../me';
+---
+<Layout title={`About ${me.name}`} description={`${me.name}, ${me.place}. ${me.about[0]}`} share="me">
+  <div class="spread">
+    <div class="leaf ruled about-me">
+      <header class="page-head"><Art name="stroke-sage" class="brush" eager /><h1>Hello, I'm {me.short}</h1></header>
+      <p class="from"><Doodle id="home" /> {me.place}</p>
+      <div class="writing">{me.about.map((t) => <p>{t}</p>)}<p>Most evenings it's {me.likes.slice(0, -1).join(', ')} or {me.likes.at(-1)}.</p></div>
+      <h2 class="sec">how it went</h2><Scribble kind="underline" />
+      <ol class="story">{me.story.map((s) => <li><b>{s.year}</b><div><strong>{s.what}</strong><span>{s.more}</span></div></li>)}</ol>
+      <section class="scrap paper-grid card"><i class="strip" aria-hidden="true"></i><h2>on the desk</h2><dl>{Object.entries(me.desk).map(([k, v]) => <div><dt>{k}</dt><dd>{v.join(', ')}</dd></div>)}</dl></section>
+      <Meadow plants={['tickseed', 'fern', 'wild-rose', 'gentian']} />
+    </div>
+    <aside class="leaf side" aria-label="Right now">
+      <Presence />
+      <section class="scrap paper-kraft card"><i class="strip" aria-hidden="true"></i><h2>studying</h2><p><strong>{me.studying.what}</strong><br />{me.studying.when}</p><p>{me.studying.before}</p></section>
+      <section class="find-me"><h2 class="sec">find me</h2><Scribble kind="underline" /><ul>{me.links.map((l, i) => <li style={`--tilt:${[-2, 1.4, -1, 1.8, -1.4, 1][i % 6]}deg`}><a href={l.href} target="_blank" rel="me noopener">{l.name}</a></li>)}</ul></section>
+      <div class="garden"><Art name="splash-sage" /><Art name="branch" class="plant" /></div>
+    </aside>
+  </div>
+</Layout>

@@ -8,7 +8,7 @@ const to = (id: string) => `/pages/${encodeURIComponent(id)}`, raw = `/raw/${enc
 const garden = ['fern', 'wild-rose', 'tickseed', 'gentian', 'poppy'].filter((p) => p !== page.plant);
 const hold = (['tape', 'clip', 'pin', 'stitch', 'corners'] as const)[page.title.length % 5];
 ---
-<Layout title={page.title} description={opening(page, 150)} picture={page.picture && pictureUrl(page.picture)}>
+<Layout title={page.title} description={opening(page, 150)} share={page.id} entry={{ date: page.date, tags: page.tags, picture: page.picture && pictureUrl(page.picture) }}>
   {html ? <article class={`whole ink-${page.ink}`}>
     <header class="leaf whole-head">
       <Art name={`splash-${page.ink}`} class="wash" eager />
@@ -44,30 +44,32 @@ const hold = (['tape', 'clip', 'pin', 'stitch', 'corners'] as const)[page.title.
     </aside>
   </article>}
   <footer class="leaf after">
-    <nav class="turn" aria-label="Nearby pages">{newer ? <a href={to(newer.id)} rel="prev"><Scribble kind="arrow" class="back" /><span><small>the page after</small>{newer.title}</span></a> : <span />}{older ? <a href={to(older.id)} rel="next"><span><small>the page before</small>{older.title}</span><Scribble kind="arrow" /></a> : <span />}</nav>
+    <nav class="turn" aria-label="Nearby pages">{newer ? <a href={to(newer.id)} rel="prev" data-astro-prefetch="viewport"><Scribble kind="arrow" class="back" /><span><small>the page after</small>{newer.title}</span></a> : <span />}{older ? <a href={to(older.id)} rel="next" data-astro-prefetch="viewport"><span><small>the page before</small>{older.title}</span><Scribble kind="arrow" /></a> : <span />}</nav>
     {mine && <div class="mine"><a class="button quiet" href={`/write?id=${encodeURIComponent(page.id)}`}><Doodle id="pencil" /> Change this page</a><button class="button quiet" type="button" data-ask><Doodle id="trash" /> Tear it out</button></div>}
   </footer>
-  {mine && <dialog class="slip" aria-labelledby="tear"><h2 id="tear">Tear this page out?</h2><p>It moves to the <b>diary/.bin</b> folder, so you can still rescue it.</p><form method="post" action="/api/remove"><input type="hidden" name="id" value={page.id} /><button class="button" type="button" data-keep>Keep it</button><button class="button danger">Tear it out</button></form></dialog>}
+  {mine && <dialog class="slip" aria-labelledby="tear"><h2 id="tear">Tear this page out?</h2><p>It moves to the <b>diary/.bin</b> folder, so you can still rescue it.</p><form method="post" action="/api/remove" data-astro-reload><input type="hidden" name="id" value={page.id} /><button class="button" type="button" data-keep>Keep it</button><button class="button danger">Tear it out</button></form></dialog>}
 </Layout>
 <script>
-  const slip = document.querySelector<HTMLDialogElement>('dialog.slip');
-  document.querySelector('[data-ask]')?.addEventListener('click', () => slip?.showModal());
-  document.querySelector('[data-keep]')?.addEventListener('click', () => slip?.close());
+  import { onPage } from '../../scripts/page';
+  onPage('.after', (after, signal) => {
+    const slip = document.querySelector<HTMLDialogElement>('dialog.slip');
+    document.querySelector('[data-ask]')?.addEventListener('click', () => slip?.showModal());
+    document.querySelector('[data-keep]')?.addEventListener('click', () => slip?.close());
 
-  // Turn the page with the arrow keys.
-  addEventListener('keydown', (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || slip?.open || (e.target as Element).closest('input, textarea, select, iframe')) return;
-    const rel = { ArrowLeft: 'prev', ArrowRight: 'next' }[e.key];
-    if (rel) document.querySelector<HTMLAnchorElement>(`.after a[rel=${rel}]`)?.click();
-  });
+    // Turn the page with the arrow keys.
+    addEventListener('keydown', (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || slip?.open || (e.target as Element).closest('input, textarea, select, iframe')) return;
+      const rel = { ArrowLeft: 'prev', ArrowRight: 'next' }[e.key];
+      if (rel) after.querySelector<HTMLAnchorElement>(`a[rel=${rel}]`)?.click();
+    }, { signal });
 
-  const frame = document.querySelector<HTMLIFrameElement>('.pasted');
-  if (frame) {
+    const frame = document.querySelector<HTMLIFrameElement>('.pasted');
+    if (!frame) return;
     // The page tells us how tall it is. Listen first, then load it.
     addEventListener('message', (e) => {
       const h = e.source === frame.contentWindow && Number(e.data?.diaryHeight);
       if (h && !document.fullscreenElement) frame.style.height = `${Math.min(30000, Math.max(240, h))}px`;
-    });
+    }, { signal });
     frame.src = frame.dataset.src!;
     // iPhones can't fill the screen with a frame, so there the link opens the page by itself.
     document.querySelector('[data-full]')?.addEventListener('click', (e) => {
@@ -75,5 +77,5 @@ const hold = (['tape', 'clip', 'pin', 'stitch', 'corners'] as const)[page.title.
       e.preventDefault();
       frame.requestFullscreen().then(() => frame.focus(), () => open(frame.dataset.src, '_blank'));
     });
-  }
+  });
 </script>

@@ -1,28 +1,57 @@
 ---
-import '../styles/diary.css';
+import '../styles/diary.css'; import '../styles/booth.css';
+import { ClientRouter } from 'astro:transitions';
 import Art from '../components/Art.astro'; import Drawings from '../components/Drawings.astro'; import Doodle from '../components/Doodle.astro';
 import { canWrite } from '../lib/guard';
+import { author, home } from '../lib/seo';
+import { me } from '../me';
 import { site } from '../site';
-interface Props { title?: string; description?: string; picture?: string }
-const { title, description = site.about, picture } = Astro.props;
-const at = Astro.url.pathname, mine = canWrite(Astro.request);
+interface Props {
+  title?: string; description?: string;
+  /** Which share picture to use: a name from pages/og, or an entry's id. */
+  share?: string;
+  /** Set for a diary entry. */
+  entry?: { date: string; tags: string[]; picture?: string };
+  /** Keep this page out of search engines. */
+  hidden?: boolean;
+}
+const { title, description = `${site.about} ${me.name}'s diary.`, share = 'home', entry, hidden } = Astro.props;
+const at = Astro.url.pathname, mine = canWrite(Astro.request), base = home(Astro.url), p = Number(Astro.url.searchParams.get('p'));
+const canonical = `${base}${at === '/' ? '/' : at.replace(/\/$/, '')}${at === '/' && p > 1 ? `?p=${p}` : ''}`, image = `${base}/og/${encodeURIComponent(share)}.png`;
+const full = title ? `${title} · ${site.name}` : `${site.name}, a diary by ${me.name}`;
+const who = author(base), book = { '@type': 'Blog', '@id': `${base}/#diary`, name: site.name, description: site.about, url: `${base}/`, inLanguage: site.language, author: { '@id': who['@id'] } };
+const facts = { '@context': 'https://schema.org', '@graph': [who, book, ...(entry ? [
+  { '@type': 'BlogPosting', headline: title, description, datePublished: entry.date, image: entry.picture ? [new URL(entry.picture, base).href, image] : image, keywords: entry.tags.join(', ') || undefined, url: canonical, mainEntityOfPage: canonical, inLanguage: site.language, author: { '@id': who['@id'] }, isPartOf: { '@id': book['@id'] } },
+  { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: site.name, item: `${base}/` }, { '@type': 'ListItem', position: 2, name: 'All pages', item: `${base}/pages` }, { '@type': 'ListItem', position: 3, name: title, item: canonical }] },
+] : [])] };
 const tabs = [
   { href: '/', name: 'Diary', icon: 'home', here: at === '/' },
-  { href: '/pages', name: 'All pages', icon: 'calendar', here: /^\/(pages|tag)/.test(at) },
+  { href: '/pages', name: 'Pages', icon: 'calendar', here: /^\/(pages|tag)/.test(at) },
   { href: '/pictures', name: 'Pictures', icon: 'camera', here: at.startsWith('/pictures') },
+  { href: '/music', name: 'Music', icon: 'music', here: at.startsWith('/music') },
+  { href: '/me', name: 'Me', icon: 'smile', here: at.startsWith('/me') },
   ...(mine ? [{ href: '/write', name: 'Write', icon: 'pencil', here: at.startsWith('/write') }] : []),
 ];
 ---
 <!doctype html>
-<html lang={site.language}>
+<html lang={site.language} data-cat={site.cat || undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title ? `${title} · ${site.name}` : site.name}</title>
+    <title>{full}</title>
     <meta name="description" content={description} />
-    {!site.searchable && <meta name="robots" content="noindex" />}
-    <meta property="og:title" content={title ?? site.name} /><meta property="og:description" content={description} />
-    {picture && <><meta property="og:image" content={new URL(picture, Astro.url).href} /><meta name="twitter:card" content="summary_large_image" /></>}
+    <meta name="author" content={me.name} />
+    {(!site.searchable || hidden) ? <meta name="robots" content="noindex" /> : <><meta name="robots" content="max-image-preview:large" /><link rel="canonical" href={canonical} /></>}
+    <meta property="og:type" content={entry ? 'article' : 'website'} /><meta property="og:site_name" content={site.name} /><meta property="og:title" content={title ?? full} /><meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} /><meta property="og:locale" content={site.language.replace('-', '_')} />
+    <meta property="og:image" content={image} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content={`${title ?? site.name}, written by hand on diary paper`} />
+    {entry && <><meta property="article:published_time" content={entry.date} /><meta property="article:author" content={me.name} />{entry.tags.map((t) => <meta property="article:tag" content={t} />)}</>}
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(facts).replace(/</g, '\\u003c')} />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" /><link rel="manifest" href="/site.webmanifest" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {/* Must come before the router: browsers call these in the order they were added. A page that handles Back itself sets `diaryBack`. */}
+    <script is:inline>addEventListener('popstate', (e) => { if (window.diaryBack?.()) e.stopImmediatePropagation(); });</script>
+    <ClientRouter fallback="swap" />
     <meta name="theme-color" content="#3a2417" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <slot name="head" />
@@ -39,5 +68,6 @@ const tabs = [
       <svg class="pencil" viewBox="0 0 420 34"><path d="M58 5L6 17l52 12z" fill="#ecd3a4" stroke="#6b4a2a" stroke-width="1.5" /><path d="M22 13L6 17l16 5z" fill="#2f2c35" /><path d="M58 5h296v24H58c5-4 5-8 0-12 5-4 5-8 0-12z" fill="#d99a2b" /><path d="M58 13h296v8H60z" fill="#efb84a" /><path d="M58 5h296M58 29h296" stroke="#7a4d12" stroke-width="1.5" /><path d="M354 4h30v26h-30z" fill="#b9bcc4" /><path d="M360 4v26M368 4v26M376 4v26" stroke="#7d818c" stroke-width="2" /><path d="M384 5h18c10 3 10 21 0 24h-18z" fill="#d9828a" stroke="#8d4850" stroke-width="1.5" /></svg>
       <Art name="shell-fan" />
     </footer>
+    <script>import '../scripts/warm'; import '../scripts/oneko';</script>
   </body>
 </html>

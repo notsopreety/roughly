@@ -13,7 +13,7 @@ const storage = `<script>for(const k of['localStorage','sessionStorage'])try{win
 
 /** Tells the diary how tall the page is. If the page is sized by its window it would grow with every
     answer, so it stops after a few steps of the same size. */
-const measure = `<script>(()=>{if(parent===window)return;let last=0,step=0,same=0;const tell=()=>{const b=document.body;if(!b||document.fullscreenElement)return;const m=parseFloat(getComputedStyle(b).marginBottom)||0,h=Math.ceil(Math.max(b.getBoundingClientRect().bottom+scrollY+m,b.scrollHeight)),d=h-last;if(Math.abs(d)<5)return;same=d>0&&Math.abs(d-step)<3?same+1:0;step=d;if(same>2)return;last=h;parent.postMessage({diaryHeight:h},'*')};new ResizeObserver(tell).observe(document.body);addEventListener('load',tell);document.fonts?.ready.then(tell);tell()})()</script>`;
+const measure = `<script>(()=>{if(parent===window)return;let last=0,step=0,same=0;const tell=()=>{const b=document.body;if(!b||document.fullscreenElement)return;const m=parseFloat(getComputedStyle(b).marginBottom)||0,h=Math.ceil(Math.max(b.getBoundingClientRect().bottom+scrollY+m,b.scrollHeight)),d=h-last;if(Math.abs(d)<5)return;same=d>0&&Math.abs(d-step)<3?same+1:0;step=d;if(same>2)return;last=h;parent.postMessage({diaryHeight:h},'*')};new ResizeObserver(tell).observe(document.body);addEventListener('load',tell);document.fonts?.ready.then(tell);tell();let due=0;addEventListener('mousemove',e=>{if(e.timeStamp<due)return;due=e.timeStamp+80;parent.postMessage({diaryPointer:[e.clientX,e.clientY]},'*')},true)})()</script>`;
 
 /** Adds to the start of the head, wherever a page keeps it. */
 function atStart(html: string, extra: string) {
