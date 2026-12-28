@@ -67,9 +67,11 @@ const hold = (['tape', 'clip', 'pin', 'stitch', 'corners'] as const)[page.title.
     if (!frame) return;
     // The page tells us how tall it is. Listen first, then load it.
     addEventListener('message', (e) => {
+      if (e.source === frame.contentWindow && typeof e.data?.diarySound === 'boolean') document.dispatchEvent(new CustomEvent('diary:hush', { detail: e.data.diarySound }));
       const h = e.source === frame.contentWindow && Number(e.data?.diaryHeight);
       if (h && !document.fullscreenElement) frame.style.height = `${Math.min(30000, Math.max(240, h))}px`;
     }, { signal });
+    signal.addEventListener('abort', () => document.dispatchEvent(new CustomEvent('diary:hush', { detail: false })));
     frame.src = frame.dataset.src!;
     // iPhones can't fill the screen with a frame, so there the link opens the page by itself.
     document.querySelector('[data-full]')?.addEventListener('click', (e) => {

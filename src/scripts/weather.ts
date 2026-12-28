@@ -1,8 +1,7 @@
 /** Weather over the pages, drawn by hand on one see-through canvas, with music to match if it is asked for. */
 import { isWeather, weathers, type Weather } from '../lib/weathers';
+import { nudge, tune } from './tune';
 
-const files = import.meta.glob<string>('../assets/weather/*.mp3', { eager: true, query: '?url', import: 'default' });
-const file = (name: string) => files[`../assets/weather/${name}.mp3`];
 const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, save = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private window */ } };
 
@@ -133,13 +132,17 @@ function fireflies(): Scene {
 const scenes: Record<Weather, () => Scene> = { sun: sunny, cloud: () => drifting('cloud'), rain: () => raining(false), storm: () => raining(true), snow: snowing, wind: () => falling('leaf'), fog: () => drifting('fog'), moon: fireflies, petals: () => falling('petal') };
 
 let scene: Scene | null = null, showing: Weather | null = null, running = false, last = 0, clock = 0;
+/** Goes up when the device can't keep up: first a softer picture, then every other frame. */
+let ease = 0, slow = 0, skip = false;
 function size() {
-  const sharp = Math.min(devicePixelRatio, 1.5); W = root.clientWidth; H = innerHeight;
+  const sharp = ease ? 1 : Math.min(devicePixelRatio, 1.5); W = root.clientWidth; H = innerHeight;
   canvas.width = W * sharp; canvas.height = H * sharp; g.setTransform(sharp, 0, 0, sharp, 0, 0);
 }
 function frame(now: number) {
   if (!scene) { running = false; return; }
-  const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+  if (ease > 1 && (skip = !skip)) { requestAnimationFrame(frame); return; }
+  const gap = last ? now - last : 16, dt = Math.min(0.05, gap / 1000); last = now;
+  if (ease < 2 && gap < 400) { slow = Math.max(0, slow + (gap > 26 ? 1 : -0.5)); if (slow > 24) { slow = 0; ease++; size(); } }
   clock += dt; g.clearRect(0, 0, W, H); scene(clock, dt);
   if (calm.matches) { running = false; return; } // one still picture
   requestAnimationFrame(frame);
@@ -156,36 +159,13 @@ let wait = 0;
 addEventListener('resize', () => { clearTimeout(wait); wait = window.setTimeout(() => { if (root.clientWidth === W && Math.abs(innerHeight - H) < 120) return; size(); showing = null; show(); }, 150); });
 
 /* ---------- music ---------- */
-let playing = read('roughly-music') === 'on', hushed = false, heard = '';
-const decks: { el: HTMLAudioElement; to: number; loud: number }[] = [];
-let fader = 0;
-function fade() {
-  if (fader) return;
-  fader = window.setInterval(() => {
-    let busy = false;
-    for (let i = decks.length; i--;) {
-      const d = decks[i], v = d.el.volume, to = hushed ? 0 : d.to, next = Math.abs(to - v) < 0.03 ? to : v + Math.sign(to - v) * 0.03;
-      d.el.volume = next; if (next !== to) busy = true;
-      if (!next && !d.to) { d.el.pause(); d.el.removeAttribute('src'); decks.splice(i, 1); } else if (!next && hushed) d.el.pause();
-    }
-    if (!busy) { clearInterval(fader); fader = 0; }
-  }, 50);
-}
-/** Starts, changes or stops the tune. Browsers only allow the first start from a click or key. */
-function tune() {
-  const w = playing ? today() ?? 'cloud' : '';
-  if (w !== heard) {
-    decks.forEach((d) => { d.to = 0; });
-    if (w) for (const [name, loud] of [[w, 0.55], [`near-${weathers[w].near}`, 0.5]] as const) { const el = new Audio(file(name)); el.loop = true; el.volume = 0; decks.push({ el, to: loud, loud }); }
-    heard = w; root.dataset.tune = w;
-  }
-  if (!hushed) for (const d of decks) if (d.to && d.el.paused) d.el.play().catch(() => {});
-  fade();
-}
-const wake = () => { if (playing) tune(); };
+let playing = read('roughly-music') === 'on';
+const music = () => { tune(playing ? today() ?? 'cloud' : null); };
+/** Browsers only allow the first start from a click or key. The music button itself decides below, so it is left out. */
+const wake = (e: Event) => { if (!playing || (e.target as Element).closest?.('[data-music]')) return; started = true; music(); nudge(); };
+let started = false;
 addEventListener('pointerup', wake, { capture: true }); addEventListener('keydown', wake, { capture: true });
-/** The record player asks for quiet while it plays a song. */
-document.addEventListener('diary:hush', (e) => { hushed = Boolean((e as CustomEvent).detail); tune(); });
+addEventListener('storage', (e) => { if (e.key === 'roughly-music') { playing = e.newValue === 'on'; label(); if (started || !playing) music(); } }); // switched in another tab
 
 /* ---------- the shelf ---------- */
 const $ = <T extends Element>(q: string) => document.querySelector<T>(q);
@@ -195,14 +175,14 @@ function label() {
   const radio = $<HTMLInputElement>(`.weather-box input[value="${picked}"]`); if (radio) radio.checked = true;
   $('[data-music]')?.setAttribute('aria-checked', String(playing));
 }
-function all() { show(); label(); if (heard) tune(); }
+function all() { show(); label(); if (started) music(); }
 document.addEventListener('change', (e) => {
   const at = e.target as HTMLInputElement;
   if (at.matches?.('.weather-box input')) { picked = at.value; save('roughly-weather', picked); all(); }
 });
 document.addEventListener('click', (e) => {
   if (!(e.target as Element).closest?.('[data-music]')) return;
-  playing = !playing; save('roughly-music', playing ? 'on' : 'off'); label(); tune();
+  playing = !playing; started = true; save('roughly-music', playing ? 'on' : 'off'); label(); music(); nudge();
 });
 document.addEventListener('toggle', (e) => {
   const box = e.target as HTMLElement, button = box.matches?.('[data-drop]') && $<HTMLElement>(`[popovertarget="${box.id}"]`);

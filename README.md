@@ -15,7 +15,7 @@ pnpm diary       # builds it and opens the book at http://localhost:4321
 
 - **Calendar:** today in Nepal, in Bikram Sambat. Tap it for the tithi and any holiday. It comes from `patroApi` in `src/site.ts`.
 - **Sky:** weather over the pages. "As it was" uses the weather each page was given.
-- **Music:** a tune and background sounds to match the weather.
+- **Music:** a tune and background sounds to match the weather. Only one plays at a time, in one tab, and it goes quiet for a song clip or a hidden tab.
 - **Two-key switch:** sound effects. Off until someone turns it on.
 
 The about page is all in `src/me.ts`.

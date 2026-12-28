@@ -77,7 +77,7 @@ const { small } = Astro.props;
       const now = JSON.stringify([s, notes]);
       if (now === shown) return; // nothing new, so leave the tape turning
       shown = now; ticks = [];
-      $('.doing').replaceChildren(...(s ? [tape(s)] : []), ...notes.map(jot)); tick();
+      $('.doing').replaceChildren(...(s ? [tape(s)] : []), ...notes.map(jot)); tick(); document.dispatchEvent(new Event('diary:look'));
     }
     const copy = (name: string) => ($<HTMLTemplateElement>(`template[data-${name}]`).content.cloneNode(true) as DocumentFragment).querySelector('li')!;
     function tape(s: Song) {

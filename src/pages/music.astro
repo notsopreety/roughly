@@ -12,6 +12,7 @@ const clip = (s: Song) => ({ 'data-clip': s.clip, 'data-name': s.name, 'data-by'
 const any = recent.length + songs.length + artists.length > 0;
 ---
 <Layout title="Listening booth" description={`What ${me.name} has been playing this week: ${artists.slice(0, 4).map((a) => a.name).join(', ') || 'songs, artists and genres'}. Press a sleeve to hear a bit.`} share="music">
+  <link slot="head" rel="preconnect" href="https://p.scdn.co" /><link slot="head" rel="preconnect" href="https://i.scdn.co" />
   <div class="leaf music">
     <header class="music-head"><Art name="splash-plum" class="wash" eager /><div><h1>Listening booth</h1><p>What's been going round this week. Press a sleeve to hear thirty seconds of it.</p></div></header>
     {!any ? <div class="blank"><Art name="mushroom" class="plant" /><h2>The record player is resting</h2><p>Spotify isn't answering right now. Try again in a few minutes.</p></div> : <>
@@ -101,12 +102,18 @@ const any = recent.length + songs.length + artists.length > 0;
       if (on && (b === on || b === main)) return stop();
       const { clip, name, by, cover, link } = b.dataset;
       if (!clip) return;
-      on = b; oops.textContent = ''; face(name, by, cover, link, 'just a bit of'); main.hidden = false; mark();
-      audio.src = clip; audio.volume = 0.8; hush(true);
+      on = b; oops.textContent = ''; face(name, by, cover, link, 'putting on a bit of'); main.hidden = false; mark();
+      if (audio.src !== clip) audio.src = clip; else audio.currentTime = 0;
+      audio.volume = 0.8; hush(true);
       try { await audio.play(); } catch (e) { if (on === b && (e as Error).name !== 'AbortError') { stop(); oops.textContent = "That one won't play here. Try it in Spotify."; } }
     }
     clips.forEach((b) => b.addEventListener('click', () => play(b)));
+    audio.addEventListener('playing', () => { if (on) $('.state').textContent = 'just a bit of'; });
+    // Fetch a song as a finger or pointer reaches it, so it starts at once.
+    const early = new Set<string>();
+    clips.forEach((b) => b.addEventListener('pointerenter', () => { const { clip } = b.dataset; if (on || !clip || early.has(clip)) return; early.add(clip); audio.preload = 'auto'; if (!audio.src.endsWith(clip)) audio.src = clip; }, { signal }));
     audio.addEventListener('ended', stop);
+    audio.addEventListener('pause', () => { if (on && audio.paused && !audio.ended && audio.currentTime > 0) stop(); }); // headphones out, or a phone call
     const move = () => {
       if (on) bar.style.width = `${(100 * audio.currentTime) / (audio.duration || 30)}%`;
       else if (live) { const { start, end } = live.timestamps, whole = end - start, at = Math.min(whole, Date.now() - start); bar.style.width = `${(100 * at) / whole}%`; $('.state').textContent = `playing right now, ${clock(at)} of ${clock(whole)}`; }

@@ -26,7 +26,14 @@
 .ink-plum { --c: #6d3f86; --pale: #ddcbe4; }
 
 *, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; -webkit-tap-highlight-color: transparent; }
+/* Holding a finger on paper, stickers or buttons shouldn't select them. Words you may want to copy still can be. */
+button, label, summary, svg, .shelf, .tabs, .ribbon, .desk { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+@media (hover: none) and (pointer: coarse) {
+  body { -webkit-user-select: none; user-select: none; } img { -webkit-touch-callout: none; }
+  .writing, .story, input, textarea { -webkit-user-select: text; user-select: text; }
+  a:active, button:active { opacity: .72; }
+}
 body { font: 1.5rem/1.4 var(--hand); color: var(--ink); background: #3a2417 url(../assets/art/wood.webp) 0 0 / 640px; overflow-wrap: anywhere; min-height: 100svh; font-synthesis: none; }
 h1, h2, h3 { font: 400 2.6rem/1 var(--title); text-wrap: balance; }
 img { max-width: 100%; } ul, ol { list-style: none; }
@@ -166,7 +173,12 @@ input:not([type=radio], [type=checkbox]), textarea { width: 100%; min-height: 2.
 .seal { display: flex; align-items: center; gap: .9rem; color: var(--ink); text-decoration: none; font: 1.6rem/1 var(--note); } .seal .art { width: 5.4rem; flex: none; filter: drop-shadow(0 3px 3px #0005); transition: rotate .25s, scale .25s; } .seal small { display: block; font-size: 1.1rem; line-height: 1.3; color: var(--soft); margin-top: .2rem; } .seal:hover .art { rotate: 14deg; scale: 1.06; } .seal:hover span { text-decoration: underline wavy 1.5px var(--red); }
 .month { margin-top: 3.4rem; } .month .robin { position: absolute; width: 4.6rem; right: .8rem; top: -5rem; z-index: 1; } .month .strip { left: 1rem; }
 .lately { position: relative; } .lately .shell { position: absolute; width: 2.6rem; right: .7rem; top: -1.6rem; rotate: 24deg; filter: drop-shadow(1px 3px 2px #0005); }
-.ribbon { position: absolute; right: 2.6rem; bottom: -3.4rem; width: 2.75rem; height: 4.4rem; display: grid; } .ribbon::before { content: ''; margin: 0 .55rem; background: linear-gradient(90deg, #8f1f2f, #c23a4a 45%, #8f1f2f); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); transition: scale .2s; transform-origin: top; } .ribbon:hover::before { scale: 1 1.12; } .ribbon span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@property --pull { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.ribbon { --pull: 0px; position: absolute; z-index: 1; right: 2rem; bottom: -4.1rem; width: 3.4rem; height: 5.1rem; cursor: grab; touch-action: none; transform-origin: 50% 0; transition: --pull .55s cubic-bezier(.3, 1.9, .5, 1), rotate .5s cubic-bezier(.3, 1.6, .5, 1); filter: drop-shadow(1px 4px 3px #0007); } .ribbon.held { cursor: grabbing; transition: rotate .2s; }
+.ribbon::before { content: ''; position: absolute; left: .75rem; right: .75rem; top: 0; height: calc(100% + var(--pull)); background: linear-gradient(#0006, #0000 .8rem), repeating-linear-gradient(0deg, #ffffff12 0 1px, #0000 1px 4px), linear-gradient(90deg, #0000 3px, #f3c9a8aa 3px 4px, #0000 4px calc(100% - 4px), #f3c9a8aa calc(100% - 4px) calc(100% - 3px), #0000 0), linear-gradient(90deg, #8f1f2f, #c23a4a 45%, #8f1f2f); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - .75rem), 0 100%); }
+.ribbon svg { position: absolute; left: 50%; bottom: calc(1.35rem - var(--pull)); width: 1.15rem; height: 1.5rem; margin-left: -.575rem; fill: none; stroke: #fbe3c8; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transition: translate .2s; } .ribbon.ready svg { translate: 0 -.3rem; }
+@media (hover: hover) { .ribbon:hover:not(.held) { --pull: 7px; rotate: -2deg; } }
+.ribbon span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .cover main { box-shadow: 2px 1px 0 #e9dabd, 3px 2px 0 #b79a72, 5px 3px 0 #eddfc4, 6px 4px 0 #b79a72, -2px 1px 0 #e9dabd, -3px 2px 0 #b79a72; }
 .desk { max-width: 80rem; margin: 1.2rem auto 0; padding: 0 6rem 2.4rem 1.6rem; display: flex; align-items: flex-end; gap: 1.6rem; } .desk .art { width: 3.6rem; filter: drop-shadow(2px 6px 4px #000a); } .desk .art:nth-child(2) { width: 1.7rem; rotate: 62deg; margin-inline: .8rem; } .pencil { width: min(20rem, 46%); rotate: -3deg; filter: drop-shadow(2px 7px 4px #000a); }
 

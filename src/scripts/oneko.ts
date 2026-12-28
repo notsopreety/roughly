@@ -21,7 +21,7 @@ function oneko() {
   } catch { /* private window */ }
 
   cat.id = 'oneko'; cat.setAttribute('aria-hidden', 'true'); cat.style.backgroundImage = `url(${sprites.src})`;
-  const put = () => { x = inside(x, innerWidth); y = inside(y, innerHeight); cat.style.left = `${x - 16}px`; cat.style.top = `${y - 16}px`; };
+  const put = () => { x = inside(x, innerWidth); y = inside(y, innerHeight); cat.style.translate = `${x - 16}px ${y - 16}px`; };
   const show = (name: string, n: number) => { const [a, b] = sets[name][n % sets[name].length]; cat.style.backgroundPosition = `${a * 32}px ${b * 32}px`; };
   const rest = () => { habit = null; step = 0; };
 
@@ -44,6 +44,7 @@ function oneko() {
     step += 1;
   }
   function frame() {
+    if (document.hidden) return;
     count += 1;
     const dx = x - toX, dy = y - toY, far = Math.hypot(dx, dy);
     if (far < 48) return idle();

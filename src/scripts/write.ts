@@ -99,7 +99,7 @@ document.addEventListener('astro:page-load', () => {
   const area = $('[data-readback]'), reader = $<HTMLButtonElement>('[data-read]');
   async function readBack(on: boolean) {
     if (on) {
-      try { const r = await fetch('/api/preview', { method: 'POST', body: text.value }); if (!r.ok) throw new Error(await r.text()); area.innerHTML = (await r.text()) || '<p>Nothing here yet.</p>'; }
+      try { const r = await fetch('/api/preview', { method: 'POST', body: text.value }); if (!r.ok) throw new Error(await r.text()); area.innerHTML = (await r.text()) || '<p>Nothing here yet.</p>'; document.dispatchEvent(new Event('diary:look')); }
       catch (e) { return complain(e instanceof TypeError ? "The diary isn't answering, so it can't be read back just now." : (e as Error).message); }
     }
     area.hidden = !on; text.hidden = on; reader.setAttribute('aria-pressed', String(on)); reader.classList.toggle('on', on); reader.textContent = on ? 'keep writing' : 'read it back'; if (on) area.focus({ preventScroll: true }); else text.focus();

@@ -29,7 +29,8 @@
 .bunting { position: absolute; left: -1.2rem; right: -1.2rem; top: 0; display: flex; margin-top: -8%; pointer-events: none; } .bunting svg { flex: 1; width: auto; height: auto; aspect-ratio: 1; min-width: 0; } .bunting svg:nth-child(n + 4) { display: none; } .masthead { padding-top: 5.4rem; }
 .cake { display: flex; align-items: center; gap: .8rem; line-height: 1.2; } .cake b { display: block; font: 400 2.1rem/1 var(--title); }
 
-/* ---------- things that move ---------- */
+/* ---------- things that move, but only on screen (scripts/still.ts) ---------- */
+.rest, .rest * { animation-play-state: paused !important; } svg.go { --go: running; }
 symbol[id^=a-], symbol[id^=s-] { stroke: var(--pen, #1f2740); } [class^=mv-] { transform-box: fill-box; }
 .live { display: flex; flex-wrap: wrap; justify-content: space-around; align-items: flex-end; gap: 1rem; } .desk .doodle { filter: drop-shadow(2px 6px 4px #000a); margin-left: auto; } .desk .doodle + .doodle { margin-left: 0; } .desk { padding-right: 1.6rem; --pen: #f3e6cb; } .feed { display: flex; flex-direction: column; } .foot-stickers { margin: 3.5rem 0 1rem; } .foot-stickers :nth-child(2) { margin-bottom: 2rem; }
 @media (prefers-reduced-motion: no-preference) {
@@ -46,6 +47,7 @@ symbol[id^=a-], symbol[id^=s-] { stroke: var(--pen, #1f2740); } [class^=mv-] { t
 
 @media (prefers-reduced-motion: reduce) { .rocker span { transition: none; } }
 
+@media (prefers-reduced-motion: no-preference) { [class^=mv-][class] { animation-play-state: var(--go, paused); } }
 @media (min-width: 40rem) {
   .shelf { gap: .8rem; padding: 0 .8rem .6rem; } .shelf .grow { display: block; } .shelf .controls { gap: .7rem; } .pad { width: 4.3rem; height: 4.6rem; grid-template-rows: 1.55rem 1fr; } .pad b { font-size: 2.4rem; } .pad small { font-size: 1.15rem; } .block { width: 3.7rem; height: 3.5rem; font-size: 1rem; } .rocker { width: 6.2rem; height: 3.5rem; } .rocker svg { width: 1.9rem; height: 1.9rem; }
   .bunting { left: -2.4rem; right: -2.4rem; margin-top: -4.4%; } .bunting svg:nth-child(n) { display: block; } .masthead { padding-top: 6.4rem; }
@@ -56,3 +58,7 @@ symbol[id^=a-], symbol[id^=s-] { stroke: var(--pen, #1f2740); } [class^=mv-] { t
 
 /* ---------- the report card ---------- */
 .report { --ink: #2b2f4a; position: relative; max-width: 34rem; margin: .6rem 0 1rem; padding: 1.7rem 1.4rem 1.2rem; color: #2b2f4a; background: #fdf3d3; border: 2.5px solid #2b2f4a; border-radius: 5px 8px 6px 10px; box-shadow: inset 0 0 0 4px #fdf3d3, inset 0 0 0 5.5px #b3283c, 0 4px 9px #4a2f1a59; rotate: -.5deg; } .report h2 { text-align: center; font-size: 2.5rem; } .report dl div { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .45rem .2rem; border-bottom: 2px dotted #a88f66; } .report dt { line-height: 1.15; } .report small { display: block; font: 1.1rem/1.3 var(--note); color: #55536b; } .report dd { flex: none; font: 2.3rem/1 var(--title); color: #b3283c; rotate: -6deg; padding: .1rem .5rem; border: 2px solid #b3283c; border-radius: 52% 46% 50% 48% / 60% 50% 56% 46%; } .report .long { font-size: 1.6rem; } .report > p { text-align: right; font: 1.15rem/1 var(--note); margin-top: 1rem; } .report > p span { font: 1.9rem/.8 var(--title); }
+
+/* ---------- very wide screens, and phones on their side ---------- */
+@media (min-width: 1760px) { html { font-size: clamp(100%, calc(100% + (100vw - 1760px) * .009), 150%); } }
+@media (max-height: 30rem) and (min-width: 34rem) { .shelf { zoom: .8; margin-bottom: .5rem; } .book { padding-top: .5rem; } .tabs a { min-height: 2.6rem; } }

@@ -79,7 +79,7 @@ const tabs = [
         <ul>{[['page', 'as-was', 'As it was'], ...Object.entries(weathers).map(([id, w]) => [id, id, w.name]), ['off', 'no-weather', 'None']].map(([value, icon, name]) => <li><label><input type="radio" name="over-the-page" value={value} /><span><svg viewBox="0 0 32 32" aria-hidden="true"><use href={`#${icon}`}></use></svg>{name}</span></label></li>)}</ul>
         <p>“As it was” gives each page the weather of its day. The music button plays something to match.</p></div>
       <nav aria-label="Main"><ul class="tabs">{tabs.map((t) => <li><a href={t.href} aria-current={t.here ? 'page' : undefined}><Doodle id={t.icon} />{t.name}</a></li>)}</ul></nav>
-      <div class="cover"><main id="main" tabindex="-1" data-sky={sky}><slot /></main><a class="ribbon" href="#top"><span>Back to the top</span></a></div>
+      <div class="cover"><main id="main" tabindex="-1" data-sky={sky}><slot /></main><a class="ribbon" href="#top" draggable="false"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 29C11 21 13 13 12 4M4 12c4-2 6-5 8-8 2 4 5 6 8 7" /></svg><span>Back to the top</span></a></div>
     </div>
     <footer class="desk" aria-hidden="true">
       <Art name="shell-round" /><Art name="shell-cone" />
@@ -87,6 +87,6 @@ const tabs = [
       <Art name="shell-fan" />
       <Doodle id="a-coffee" size="5rem" />
     </footer>
-    <script>import '../scripts/sounds'; import '../scripts/warm'; import '../scripts/oneko'; import '../scripts/weather';</script>
+    <script>import '../scripts/still'; import '../scripts/sounds'; import '../scripts/ribbon'; import '../scripts/warm'; import '../scripts/oneko'; import '../scripts/weather';</script>
   </body>
 </html>
