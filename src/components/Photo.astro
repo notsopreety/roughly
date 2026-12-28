@@ -1,0 +1,13 @@
+---
+import { pictureUrl, type Page } from '../lib/diary';
+import type { Ink } from '../lib/marks';
+interface Props { page: Page; hold?: 'tape' | 'clip' | 'pin' | 'stitch' | 'corners'; tilt?: string; eager?: boolean; caption?: boolean; ratio?: number }
+const { page, hold = 'tape', tilt = '-2deg', eager, caption = true, ratio } = Astro.props;
+const ink: Ink = page.ink;
+---
+{page.picture && <figure class:list={['photo', `held-${hold}`, `ink-${ink}`]} style={`--tilt:${tilt}${ratio ? `;--ratio:${ratio}` : ''}`}>
+  {hold === 'clip' && <svg class="clip" viewBox="0 0 30 74" aria-hidden="true"><path d="M8 26V54c0 16 18 16 18 0V16C26 2 4 2 4 16v38" /></svg>}
+  {hold === 'pin' && <svg class="pin" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 26l-2 17" /><path class="head" d="M20 4c12-2 15 12 7 18-7 6-19 2-18-8 0-6 5-9 11-10z" /><path class="shine" d="M14 12c1-3 3-4 5-4" /></svg>}
+  <div class="frame"><img src={pictureUrl(page.picture)} alt={page.alt} loading={eager ? undefined : 'lazy'} decoding="async" /></div>
+  {caption && page.caption && <figcaption>{page.caption}</figcaption>}
+</figure>}

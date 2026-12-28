@@ -1,23 +1,43 @@
+---
+import '../styles/diary.css';
+import Art from '../components/Art.astro'; import Drawings from '../components/Drawings.astro'; import Doodle from '../components/Doodle.astro';
+import { canWrite } from '../lib/guard';
+import { site } from '../site';
+interface Props { title?: string; description?: string; picture?: string }
+const { title, description = site.about, picture } = Astro.props;
+const at = Astro.url.pathname, mine = canWrite(Astro.request);
+const tabs = [
+  { href: '/', name: 'Diary', icon: 'home', here: at === '/' },
+  { href: '/pages', name: 'All pages', icon: 'calendar', here: /^\/(pages|tag)/.test(at) },
+  { href: '/pictures', name: 'Pictures', icon: 'camera', here: at.startsWith('/pictures') },
+  ...(mine ? [{ href: '/write', name: 'Write', icon: 'pencil', here: at.startsWith('/write') }] : []),
+];
+---
 <!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
+<html lang={site.language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} · ${site.name}` : site.name}</title>
+    <meta name="description" content={description} />
+    {!site.searchable && <meta name="robots" content="noindex" />}
+    <meta property="og:title" content={title ?? site.name} /><meta property="og:description" content={description} />
+    {picture && <><meta property="og:image" content={new URL(picture, Astro.url).href} /><meta name="twitter:card" content="summary_large_image" /></>}
+    <meta name="theme-color" content="#3a2417" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <slot name="head" />
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to the page</a>
+    <Drawings />
+    <div class="book">
+      <nav aria-label="Main"><ul class="tabs">{tabs.map((t) => <li><a href={t.href} aria-current={t.here ? 'page' : undefined}><Doodle id={t.icon} />{t.name}</a></li>)}</ul></nav>
+      <div class="cover"><main id="main" tabindex="-1"><slot /></main><a class="ribbon" href="#top"><span>Back to the top</span></a></div>
+    </div>
+    <footer class="desk" aria-hidden="true">
+      <Art name="shell-round" /><Art name="shell-cone" />
+      <svg class="pencil" viewBox="0 0 420 34"><path d="M58 5L6 17l52 12z" fill="#ecd3a4" stroke="#6b4a2a" stroke-width="1.5" /><path d="M22 13L6 17l16 5z" fill="#2f2c35" /><path d="M58 5h296v24H58c5-4 5-8 0-12 5-4 5-8 0-12z" fill="#d99a2b" /><path d="M58 13h296v8H60z" fill="#efb84a" /><path d="M58 5h296M58 29h296" stroke="#7a4d12" stroke-width="1.5" /><path d="M354 4h30v26h-30z" fill="#b9bcc4" /><path d="M360 4v26M368 4v26M376 4v26" stroke="#7d818c" stroke-width="2" /><path d="M384 5h18c10 3 10 21 0 24h-18z" fill="#d9828a" stroke="#8d4850" stroke-width="1.5" /></svg>
+      <Art name="shell-fan" />
+    </footer>
+  </body>
 </html>
-
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>

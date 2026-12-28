@@ -1,0 +1,112 @@
+---
+import Layout from '../layouts/Layout.astro'; import Photo from '../components/Photo.astro'; import Art from '../components/Art.astro'; import Scribble from '../components/Scribble.astro'; import Sky from '../components/Sky.astro'; import Doodle from '../components/Doodle.astro';
+import { byMonth, getPages, longDate, monthName, opening, pictureShape, pictureUrl, shortDate, type Page } from '../lib/diary'; import { canWrite } from '../lib/guard';
+const all = (await getPages()).filter((p) => p.picture), mine = canWrite(Astro.request);
+const shape = new Map(await Promise.all(all.map(async (p) => [p.id, await pictureShape(p.picture!)] as const))), pages = all.filter((p) => shape.get(p.id));
+const holds = ['corners', 'tape', 'pin', 'clip', 'stitch'] as const, tilts = ['-1.6deg', '1.8deg', '-.9deg', '1.3deg', '-2deg'], chalk = ['star', 'swirl', 'hearts', 'moon'] as const;
+
+// Lay a month out in rows of two and three. A picture left on its own gets a note beside it.
+function rows(list: Page[]) {
+  const out: Page[][] = [];
+  for (let i = 0, two = true; i < list.length; two = !two) {
+    const left = list.length - i, take = left === 4 ? 2 : Math.min(left, two ? 2 : 3);
+    out.push(list.slice(i, i + take)); i += take;
+  }
+  return out;
+}
+let n = 0;
+const months = byMonth(pages).map((m) => ({ ...m, id: `m-${m.key}`, name: monthName(m.pages[0].date), rows: rows(m.pages).map((r) => r.map((page) => ({ page, n: n++ }))) }));
+const count = (c: number) => (c === 1 ? 'one picture' : `${c} pictures`);
+---
+<Layout title="Pictures" description="Pictures from the diary" picture={pages[0] && pictureUrl(pages[0].picture!)}>
+  <div class="leaf album">
+    <header class="album-head">
+      <Scribble kind="bunting" class="bunting" />
+      <h1>Pictures</h1>
+      {pages.length > 0 && <p>{count(pages.length)}, {pages.length > 1 ? `${shortDate(pages[pages.length - 1].date)} to ${shortDate(pages[0].date)}` : shortDate(pages[0].date)}</p>}
+      {months.length > 1 && <nav aria-label="Months"><ul>{months.map((m) => <li><a href={`#${m.id}`}>{m.name}</a></li>)}</ul></nav>}
+    </header>
+    {months.map((m, k) => <section class="month-page" id={m.id} aria-labelledby={`${m.id}-h`}>
+      <div class="month-tag scrap paper-kraft"><h2 id={`${m.id}-h`}>{m.name}</h2><p>{count(m.pages.length)}</p></div>
+      <svg class="chalk" viewBox="0 0 120 80" aria-hidden="true">
+        {chalk[k % 4] === 'star' && <path d="M34 12l6 15 16 1-12 11 4 16-14-9-14 9 4-16-12-11 16-1zM88 10v14M81 17h14M100 44v10M95 49h10M74 60v8M70 64h8" />}
+        {chalk[k % 4] === 'swirl' && <path d="M58 42c-4-6 6-10 9-3 4 10-12 17-20 8-11-12 4-31 22-27 24 5 27 38 4 49M12 60c8-6 12 4 20-2M96 14l6 6M104 10l2 8" />}
+        {chalk[k % 4] === 'hearts' && <path d="M40 58C22 45 18 36 24 29c6-6 14-1 16 7 3-9 12-12 17-6 6 8-1 17-17 28zM88 34c-10-7-12-12-9-16 4-4 8 0 9 4 2-5 7-6 10-3 3 5-1 9-10 15z" />}
+        {chalk[k % 4] === 'moon' && <path d="M52 10c-22 4-30 26-18 42 9 12 26 13 36 3-24 2-34-26-18-45zM84 20v12M78 26h12M98 48v8M94 52h8" />}
+      </svg>
+      {m.rows.map((row) => <ul class={`shots of-${row.length}`}>
+        {row.map(({ page: p, n }) => { const r = shape.get(p.id)!; return <li class:list={['shot', `ink-${p.ink}`, r < 1 && 'tall']} style={`--r:${r}`}>
+          <a href={`/pages/${encodeURIComponent(p.id)}`} id={`p-${n + 1}`} data-shot={pictureUrl(p.picture!)} data-alt={p.alt} data-title={p.title} data-caption={p.caption} data-when={longDate(p.date)}>
+            <Photo page={p} hold={holds[n % 5]} tilt={tilts[n % 5]} ratio={r} eager={n < 5} caption={false} />
+            <span class="said"><b>{p.title}</b>{p.caption && <span>{p.caption}</span>}<small><time datetime={p.date}>{shortDate(p.date)}</time>{p.weather && <Sky sky={p.weather} />}</small></span>
+          </a></li>; })}
+        {row.length === 1 && <li class={`beside ink-${row[0].page.ink}`}><div class="scrap paper-white"><i class="strip" aria-hidden="true"></i><p class="lined">{opening(row[0].page, 170)}</p><a class="more" href={`/pages/${encodeURIComponent(row[0].page.id)}`} aria-label={`Keep reading: ${row[0].page.title}`}>keep reading <Scribble kind="arrow" /></a><Art name={row[0].page.plant} class="plant" /></div></li>}
+      </ul>)}
+    </section>)}
+    {mine ? <a class="slot" href="/write"><Doodle id="camera" size="2.6rem" /><b>{pages.length ? 'room for the next one' : 'No pictures yet'}</b><span>Add a photo to today's page</span></a>
+      : pages.length ? <Scribble kind="vine" class="album-end" /> : <div class="blank"><h2>No pictures yet</h2></div>}
+  </div>
+  <dialog class="viewer" aria-label="Picture, up close">
+    <button class="button quiet shut" type="button" data-shut>Put it away</button>
+    <button class="turn-shot back-shot" type="button" data-step="-1" aria-label="Previous picture"><Scribble kind="arrow" /></button>
+    <figure><img alt="" draggable="false" /><figcaption aria-live="polite"><b></b><span class="cap"></span><small></small></figcaption></figure>
+    <button class="turn-shot" type="button" data-step="1" aria-label="Next picture"><Scribble kind="arrow" /></button>
+    <div class="viewer-foot"><a class="button" href="/">Read that day</a><div class="film">{pages.map((p, i) => <button type="button" data-go={i} aria-label={`${p.title}, ${shortDate(p.date)}`}><img data-src={pictureUrl(p.picture!)} alt="" decoding="async" /></button>)}</div></div>
+  </dialog>
+</Layout>
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('.viewer')!, shots = [...document.querySelectorAll<HTMLAnchorElement>('[data-shot]')];
+  const $ = <T extends HTMLElement>(q: string) => viewer.querySelector<T>(q)!, film = [...viewer.querySelectorAll<HTMLElement>('[data-go]')];
+  const img = $<HTMLImageElement>('figure img'), still = matchMedia('(prefers-reduced-motion: reduce)');
+  let at = 0, pushed = false;
+
+  function show(n: number, from = 0) {
+    at = (n + shots.length) % shots.length;
+    const s = shots[at], { shot, alt, title, caption, when } = s.dataset;
+    img.src = shot!; img.alt = alt ?? '';
+    $('figcaption b').textContent = title!; $('.cap').textContent = caption ?? '';
+    $('figcaption small').textContent = shots.length > 1 ? `${when} · ${at + 1} of ${shots.length}` : when!;
+    $<HTMLAnchorElement>('.viewer-foot a').href = s.href;
+    film.forEach((f, i) => f.toggleAttribute('aria-current', i === at));
+    const strip = $('.film'), f = film[at]; // scroll only the strip, never the page
+    strip.scrollTo({ left: f.offsetLeft - (strip.clientWidth - f.offsetWidth) / 2, behavior: still.matches || !from ? 'auto' : 'smooth' });
+    for (const d of [1, -1]) new Image().src = shots[(at + d + shots.length) % shots.length].dataset.shot!; // ready for the next turn
+    if (from && !still.matches) $('figure').animate([{ opacity: 0, translate: `${from * 3}rem 0`, rotate: `${from * 2}deg` }, {}], { duration: 220, easing: 'ease-out' });
+  }
+  function open(n: number, push: boolean) {
+    film.forEach((f) => { const i = f.querySelector('img')!; i.src ||= i.dataset.src!; });
+    viewer.showModal(); show(n);
+    // The browser's Back button should put the picture away, not leave the album.
+    if (push) history.pushState(null, '', `#${shots[at].id}`);
+    pushed = push;
+  }
+  const step = (d: number) => { if (shots.length < 2) return; show(at + d, d); history.replaceState(null, '', `#${shots[at].id}`); };
+  const wanted = () => shots.findIndex((s) => `#${s.id}` === location.hash);
+
+  shots.forEach((s, n) => s.addEventListener('click', (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return; // still a normal link
+    e.preventDefault(); open(n, true);
+  }));
+  viewer.querySelectorAll<HTMLElement>('[data-step]').forEach((b) => { b.hidden = shots.length < 2; b.addEventListener('click', () => step(Number(b.dataset.step))); });
+  $('.film').hidden = shots.length < 2;
+  film.forEach((f, i) => f.addEventListener('click', () => i !== at && step(i - at)));
+  viewer.addEventListener('keydown', (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); step(d); } });
+  $('[data-shut]').addEventListener('click', () => viewer.close());
+  viewer.addEventListener('click', (e) => { if (e.target === viewer) viewer.close(); });
+  viewer.addEventListener('close', () => {
+    shots[at].focus({ preventScroll: true }); shots[at].scrollIntoView({ block: 'nearest' });
+    if (wanted() < 0) return; // Back already did it
+    if (pushed) history.back(); else history.replaceState(null, '', location.pathname);
+  });
+  addEventListener('popstate', () => { const n = wanted(); if (n < 0) { if (viewer.open) viewer.close(); } else if (viewer.open) show(n); else open(n, false); });
+  if (wanted() >= 0) open(wanted(), false);
+
+  // Swipe. Two fingers still zoom.
+  let x = 0, y = 0, one = false;
+  viewer.addEventListener('touchstart', (e) => { one = e.touches.length === 1 && !(e.target as Element).closest('.film'); x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+  viewer.addEventListener('touchmove', (e) => { if (e.touches.length > 1) one = false; }, { passive: true });
+  viewer.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+    if (one && (visualViewport?.scale ?? 1) < 1.05 && Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) step(dx < 0 ? 1 : -1);
+  }, { passive: true });
+</script>

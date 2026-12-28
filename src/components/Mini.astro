@@ -1,0 +1,17 @@
+---
+// A small live look at an uploaded HTML page, held down like a photo.
+import type { Page } from '../lib/diary';
+interface Props { page: Page; tilt?: string }
+const { page, tilt = '1.6deg' } = Astro.props;
+---
+<div class="photo held-tape" style={`--tilt:${tilt}`} aria-hidden="true"><div class="frame mini"><iframe data-src={`/raw/${encodeURIComponent(page.id)}`} title="" tabindex="-1" scrolling="no" sandbox="allow-scripts" inert></iframe></div></div>
+<script>
+  // Uploaded pages may fetch slow things from elsewhere, so they wait until the diary itself is ready.
+  const near = new IntersectionObserver((seen) => seen.forEach(({ isIntersecting, target }) => {
+    if (!isIntersecting) return;
+    near.unobserve(target);
+    (target as HTMLIFrameElement).src = (target as HTMLIFrameElement).dataset.src!;
+  }), { rootMargin: '300px' });
+  const watch = () => document.querySelectorAll('.mini iframe').forEach((f) => near.observe(f));
+  if (document.readyState === 'complete') watch(); else addEventListener('load', watch);
+</script>

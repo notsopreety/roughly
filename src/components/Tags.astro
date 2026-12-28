@@ -1,0 +1,5 @@
+---
+interface Props { tags: string[]; counts?: Map<string, number> }
+const { tags, counts } = Astro.props;
+---
+{tags.length > 0 && <ul class="tags">{tags.map((t) => <li><a href={`/tag/${encodeURIComponent(t)}`}>#{t}{counts && <small> ×{counts.get(t)}</small>}</a></li>)}</ul>}

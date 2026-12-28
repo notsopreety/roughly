@@ -1,0 +1,10 @@
+---
+import type { Keepsake } from '../lib/diary';
+interface Props { item: Keepsake; tilt?: string }
+const { item, tilt = '1.5deg' } = Astro.props;
+---
+<aside class={`keepsake keepsake-${item.type}`} style={`--tilt:${tilt}`}>
+  {item.type === 'receipt' && <><h3>{item.title}</h3><dl>{item.lines.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>{item.note && <p>{item.note}</p>}</>}
+  {item.type === 'list' && <><h3>{item.title}</h3><ul>{item.items.map((i) => <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c5-1 10-1 15 0 1 5 0 10 0 14-5 1-10 1-15 0-1-5 0-9 0-14zM7 12c2 1 3 3 4 5 2-6 5-11 10-14" /></svg>{i}</li>)}</ul></>}
+  {item.type === 'note' && <p>{item.text}</p>}
+</aside>

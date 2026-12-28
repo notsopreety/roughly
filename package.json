@@ -8,10 +8,16 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
+    "start": "HOST=127.0.0.1 PORT=4321 node ./dist/server/entry.mjs",
+    "diary": "astro build && HOST=127.0.0.1 PORT=4321 node ./dist/server/entry.mjs",
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^7.5.2"
+    "@astrojs/node": "^11.2.2",
+    "@astrojs/vercel": "^12.0.3",
+    "astro": "^7.5.2",
+    "marked": "^18.4.4",
+    "sharp": "^0.35.6",
+    "yaml": "^2.9.1"
   }
 }

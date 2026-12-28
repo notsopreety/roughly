@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balcony log</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/patrick-hand@6/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/caveat-brush@6/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@6/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@6/700.css">
+<style>@layer reset, scrapbook;</style>
+<link rel="stylesheet" href="scrapbook.css">
+<style>
+  /* Concept: a balcony gardener's log, kept on a green cutting mat. */
+  :root { --sb-desk: #2f6b5b; --sb-ink: #1f2a52; --sb-ink-soft: #55608a; --sb-accent: #c0341d; --sb-tape: #f3a93b; }
+  body { margin: 0; }
+  .sb-desk { background-image: linear-gradient(#ffffff24 1px, #0000 0), linear-gradient(90deg, #ffffff24 1px, #0000 0); background-size: 4rem 4rem; padding-block: 2rem 4rem; }
+  .spread { display: grid; gap: 2rem clamp(2rem, 5vw, 4rem); align-items: center; }
+  @media (min-width: 52rem) { .spread { grid-template-columns: 1.35fr 1fr; } .two { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .stack { display: grid; gap: clamp(3rem, 7vw, 5rem); }
+  .actions { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .form { display: grid; gap: 1.25rem; }
+  .cover { padding-block: calc(var(--sb-line) * 2); }
+  .on-mat { color: #fff; margin-block-end: 2rem; }
+  @layer reset { p { margin-block: 0; } }
+  .cover p { margin-block: var(--sb-line); max-width: 34ch; }
+</style>
+</head>
+<body class="sb-desk">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="sb-wobble" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".014" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+  <g id="leaf" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M50 92c1-22-2-40 1-66"/><path d="M50 62C34 62 24 52 21 37c16-1 27 8 29 24M51 50c2-17 13-27 30-28 0 17-12 28-30 29"/><path d="M50 61C42 52 34 45 27 41M52 50c8-10 15-16 24-24"/></g>
+</defs></svg>
+
+<header class="sb-wrap">
+  <nav aria-label="Main"><ul class="sb-tabs">
+    <li><a href="#log" aria-current="page">Log</a></li><li><a href="#photos" style="--tab:#ffd9a8">Photos</a></li>
+    <li><a href="#harvest" style="--tab:#cfe3ff">Harvest</a></li><li><a href="#swap" style="--tab:#ffc9c2">Swap</a></li>
+  </ul></nav>
+  <div class="sb-paper sb-grid-paper cover" id="log"><div class="spread">
+    <div>
+      <h1 class="sb-title">Fourth floor, six pots, no plan</h1>
+      <p>What I planted on the balcony this year, what came up, and what the <span class="sb-mark">pigeons got to first</span>.</p>
+      <div class="actions"><a class="sb-btn sb-btn--loud" href="#photos">See this week</a><a class="sb-btn" href="#swap">Swap seeds</a></div>
+    </div>
+    <figure class="sb-photo" style="--tilt:2.5deg"><span class="sb-tape sb-tape--stripe"></span>
+      <svg class="sb-pic" viewBox="0 0 100 100" role="img" aria-label="Drawing of a seedling"><rect width="100" height="100" fill="#dcebc8"/><use href="#leaf" stroke="#1f5a34"/></svg>
+      <figcaption>Basil, day 12</figcaption></figure>
+  </div></div>
+</header>
+
+<main class="sb-wrap stack" style="margin-block-start:4rem">
+  <section id="photos"><h2 class="sb-heading on-mat">This week</h2>
+    <div class="sb-scatter">
+      <figure class="sb-photo"><span class="sb-tape sb-tape--start"></span><svg class="sb-pic" viewBox="0 0 100 100" role="img" aria-label="Tomato drawing"><rect width="100" height="100" fill="#ffd7c7"/><path d="M50 32c22-9 36 6 33 25-3 19-17 28-34 27-18 0-31-11-32-28-1-20 14-32 33-24z" fill="#e2573b" stroke="#1f2a52" stroke-width="3"/><path d="M50 33c-5-8-13-9-19-7 6 6 12 9 19 7 6 4 14 1 18-5-7-3-14-2-18 5l2-14" fill="none" stroke="#1f5a34" stroke-width="3" stroke-linecap="round"/></svg><figcaption>First red one</figcaption></figure>
+      <figure class="sb-photo"><span class="sb-tape sb-tape--end"></span><svg class="sb-pic" viewBox="0 0 100 100" role="img" aria-label="Mint drawing"><rect width="100" height="100" fill="#cfe3ff"/><use href="#leaf" stroke="#1f2a52" transform="rotate(14 50 60)"/></svg><figcaption>Mint, taking over</figcaption></figure>
+      <aside class="sb-note" style="--note:#ffe98a"><strong>Don't forget</strong><p>Water before 9. The pots on the rail dry out twice as fast.</p></aside>
+    </div>
+  </section>
+
+  <section class="spread two" id="harvest">
+    <div class="sb-paper sb-ruled sb-margin"><h2 class="sb-heading" style="line-height:calc(var(--sb-line)*1)">14 June</h2><p>Moved the chillies inside. Wind took one label, so pot three is a mystery until it fruits.</p><p>Ate four strawberries standing up.</p></div>
+    <div class="sb-paper sb-torn" style="--tilt:.8deg"><h2 class="sb-heading">Harvest</h2>
+      <div class="sb-ledger-scroll" tabindex="0" role="region" aria-label="Harvest table"><table class="sb-ledger"><thead><tr><th>Crop</th><th>Pot</th><th class="num">Grams</th></tr></thead><tbody><tr><td>Tomatoes</td><td>1</td><td class="num">840</td></tr><tr><td>Basil</td><td>2</td><td class="num">95</td></tr><tr><td>Strawberries</td><td>5</td><td class="num">210</td></tr></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="spread two" id="swap">
+    <form class="sb-paper form" onsubmit="return false"><span class="sb-tape"></span><h2 class="sb-heading">Swap seeds</h2>
+      <div class="sb-field"><label for="n">Name</label><input class="sb-input" id="n" autocomplete="name"></div>
+      <div class="sb-field"><label for="e">Email</label><input class="sb-input" id="e" type="email" autocomplete="email" aria-invalid="true" aria-describedby="ee" value="sam@"><p class="sb-error" id="ee">Add the part after the @.</p></div>
+      <div class="sb-field"><label for="m">What have you got?</label><textarea class="sb-input" id="m"></textarea></div>
+      <label class="sb-check"><input type="checkbox" checked> I can post them</label>
+      <div class="actions"><button class="sb-btn sb-btn--loud">Send offer</button><button class="sb-btn" type="button" disabled>Save draft</button></div>
+    </form>
+    <div class="sb-paper sb-torn"><h2 class="sb-heading">Asked twice</h2>
+      <details class="sb-fold" open><summary>Do you post abroad?</summary><p>Seeds yes, cuttings no.</p></details><details class="sb-fold"><summary>What about the pigeons?</summary><p>Netting, and forgiveness.</p></details>
+      <p style="margin-block:1.5rem .5rem">Seed packets left</p><div class="sb-meter" role="meter" aria-label="Seed packets left" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" style="--value:62%"><span></span></div>
+      <p style="margin-block-start:1.5rem"><span class="sb-stamp">Posted 14 Jun</span></p>
+      <div class="sb-ink-box sb-wobble" style="padding:1rem 1.25rem;margin-block-start:1.5rem">Pen outline, wobbled. The text stays sharp.</div>
+    </div>
+  </section>
+</main>
+</body></html>

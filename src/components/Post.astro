@@ -1,0 +1,28 @@
+---
+// One entry in the blog feed. Paper, tape and layout cycle so no two neighbours look the same.
+import { longDate, opening, type Page } from '../lib/diary';
+import Art from './Art.astro'; import Photo from './Photo.astro'; import Mini from './Mini.astro'; import Stamp from './Stamp.astro'; import Sky from './Sky.astro'; import Scribble from './Scribble.astro'; import Tags from './Tags.astro'; import Doodle from './Doodle.astro';
+interface Props { page: Page; n: number }
+const { page, n } = Astro.props;
+const holds = ['tape', 'clip', 'pin', 'stitch', 'corners'] as const, papers = ['white', 'kraft', 'grid', 'pink', 'blue'] as const, tilts = ['-2deg', '1.6deg', '-1.2deg', '2.2deg'];
+const href = `/pages/${encodeURIComponent(page.id)}`, tilt = tilts[n % 4];
+---
+<article class={`post ink-${page.ink} lay-${n % 3}`}>
+  <header>
+    <Art name={`stroke-${page.ink}`} class="brush" eager />
+    <div><h2><a href={href}>{page.title}</a></h2>
+      <p class="when"><time datetime={page.date}>{longDate(page.date)}</time>{page.weather && <Sky sky={page.weather} named />}</p></div>
+    <Stamp page={page} />
+  </header>
+  <div class="post-body">
+    {page.kind === 'html' ? <Mini page={page} tilt={tilt} /> : page.picture ? <Photo page={page} hold={holds[n % 5]} tilt={tilt} eager />
+      : <div class="post-plant"><Art name={`splash-${page.ink}`} /><Art name="lace" class="lace" /><Art name={page.plant} class="plant" /></div>}
+    <div class={`post-words scrap paper-${papers[n % 5]}`}>
+      {n % 5 === 1 && <i class="strip" aria-hidden="true"></i>}
+      <p class="lined">{opening(page)}</p>
+      {page.kind === 'html' && <p class="aside"><Doodle id="scissors" /> pasted in, buttons and all</p>}
+      <a class="more" href={href} aria-label={`Keep reading: ${page.title}`}>keep reading <Scribble kind="arrow" /></a>
+      <Tags tags={page.tags} />
+    </div>
+  </div>
+</article>

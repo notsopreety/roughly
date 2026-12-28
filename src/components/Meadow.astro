@@ -1,0 +1,7 @@
+---
+// Flowers growing along the bottom edge of a page.
+import Art from './Art.astro'; import Scribble from './Scribble.astro';
+interface Props { plants?: string[] }
+const { plants = ['tickseed', 'fern', 'columbine', 'mushroom', 'baby-blue-eyes'] } = Astro.props;
+---
+<div class="meadow" aria-hidden="true"><div>{plants.map((p) => <Art name={p} />)}</div><Scribble kind="grass" /></div>

@@ -1,0 +1,25 @@
+---
+import { byMonth, countTags, pictureUrl, shortDate, type Page } from '../lib/diary';
+import { canWrite } from '../lib/guard'; import { site } from '../site';
+import Art from './Art.astro'; import Calendar from './Calendar.astro'; import Tags from './Tags.astro'; import Scribble from './Scribble.astro'; import Doodle from './Doodle.astro'; import Meadow from './Meadow.astro';
+interface Props { pages: Page[] }
+const { pages } = Astro.props;
+const month = byMonth(pages)[0], tags = countTags(pages), pics = pages.filter((p) => p.picture).slice(-3);
+const doodles = ['cat', 'moon-stars', 'tulip', 'umbrella', 'butterfly', 'sun', 'cupcake', 'snowflake', 'rabbit', 'hearts', 'bird', 'maple-leaf'];
+---
+<aside class="leaf side" aria-label="About this diary">
+  <Art name="ink-blue" class="blot" />
+  <section class="about">
+    <Art name="splash-sky" /><Art name="butterfly-moon" class="moth" />
+    <h2>hello, it's me</h2><p>{site.about}</p>
+    {canWrite(Astro.request) && <a class="button" href="/write"><Doodle id="pencil" /> Write today's page</a>}
+  </section>
+  {month && <section class="scrap paper-grid month"><Art name="robin" class="robin" /><i class="strip" aria-hidden="true"></i><Calendar month={month.key} pages={month.pages} level="h2" /></section>}
+  {pages.length > 1 && <section class="lately scrap paper-kraft"><Art name="shell-cone" class="shell" /><h2>lately</h2><ul>{pages.slice(0, 5).map((p) => <li><a href={`/pages/${encodeURIComponent(p.id)}`}>{p.title}</a> <small>{shortDate(p.date)}</small></li>)}</ul></section>}
+  {pages.length > 1 && <a class="seal" href="/random"><Art name="wax-red" /><span>break the seal<small>and let the book fall open anywhere</small></span></a>}
+  {tags.length > 0 && <section><h2>mostly about</h2><Scribble kind="underline" /><Tags tags={tags.slice(0, 14).map(([t]) => t)} counts={new Map(tags)} /></section>}
+  <div class="garden"><Art name="splash-sage" /><Art name="branch" class="plant" /></div>
+  {pics.length > 1 && <section class="snaps"><h2>from the album</h2><Scribble kind="underline" /><a href="/pictures" aria-label="See all the pictures">{pics.map((p) => <img src={pictureUrl(p.picture!)} alt="" decoding="async" />)}</a></section>}
+  <div class="doodles" aria-hidden="true"><Art name="splash-ochre" />{doodles.map((d) => <Doodle id={d} size="2.6rem" />)}</div>
+  <Meadow />
+</aside>

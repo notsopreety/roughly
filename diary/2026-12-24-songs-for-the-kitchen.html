@@ -1,0 +1,73 @@
+<!-- diary
+title: Songs for the kitchen
+date: 2026-12-24
+weather: cloud
+mood: humming
+tags: [music, home]
+pressed: tickseed
+-->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Songs for the kitchen</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { padding: clamp(1.5rem, 5vw, 4rem) 1.2rem; color: #2f3b52; font: 1.6rem/1.35 Caveat, cursive; background: #e9b9a6 radial-gradient(#f7ddcf 12%, transparent 13%) 0 0 / 44px 44px; }
+  main { max-width: 62rem; margin: auto; display: grid; gap: 2.5rem; align-items: center; }
+  h2 { font-size: clamp(2.6rem, 8vw, 4.4rem); line-height: .95; rotate: -2deg; }
+  .tape { width: 100%; filter: drop-shadow(0 12px 0 #8d5a4a55); rotate: 1.5deg; }
+  .reel { transform-box: fill-box; transform-origin: center; }
+  .playing .reel { animation: spin 2.6s linear infinite; }
+  @keyframes spin { to { rotate: 360deg; } }
+  button { font: inherit; font-size: 1.8rem; min-height: 3.2rem; padding: .3rem 1.6rem; margin-top: 1.6rem; border: 3px solid #2f3b52; border-radius: 16px 30px 18px 28px / 28px 16px 30px 18px; background: #f6cf6b; color: inherit; cursor: pointer; box-shadow: 3px 5px 0 #2f3b52; }
+  button:active { translate: 2px 4px; box-shadow: none; }
+  :focus-visible { outline: 4px solid #2f3b52; outline-offset: 4px; }
+  .card { padding: 1.6rem 1.8rem 2rem; background: #fff8e8 repeating-linear-gradient(transparent 0 2.6rem, #9db8cc 2.6rem calc(2.6rem + 1px)); rotate: -1deg; box-shadow: 0 8px 18px #7a453666; }
+  ol { padding-left: 1.6rem; } li { line-height: calc(2.6rem + 1px); cursor: default; } li.now { color: #b03a45; font-size: 1.75rem; }
+  @media (min-width: 52rem) { main { grid-template-columns: 1.15fr 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .playing .reel { animation: none; } }
+</style>
+</head>
+<body><main>
+  <section>
+    <h2>side A: chopping onions</h2>
+    <svg class="tape" id="tape" viewBox="0 0 420 270" role="img" aria-label="A hand-drawn cassette tape" stroke="#2f3b52" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M18 24c120-10 262-9 385-2 6 74 5 150 1 226-130 8-260 7-388 1-6-76-5-150 2-225z" fill="#5d8f96"/>
+      <path d="M48 46c108-6 216-5 325 0 3 44 3 88 0 132-108 5-217 5-326 0-3-44-2-88 1-132z" fill="#fff8e8"/>
+      <path d="M50 72c108-3 214-3 322 0M50 84c108-3 214-3 322 0" stroke="#d9705f" stroke-width="6"/>
+      <text x="66" y="66" font-family="Caveat" font-size="25" stroke="none" fill="#2f3b52">for the kitchen, vol. 1</text>
+      <path d="M100 104c74-4 148-4 221 0 17 18 17 40 0 58-74 4-148 4-221 0-17-18-16-40 0-58z" fill="#2f3b52"/>
+      <g class="reel"><circle cx="138" cy="133" r="22" fill="#fff8e8"/><path d="M138 113v12M138 141v12M118 133h12M146 133h12"/></g>
+      <g class="reel"><circle cx="283" cy="133" r="22" fill="#fff8e8"/><path d="M283 113v12M283 141v12M263 133h12M291 133h12"/></g>
+      <path d="M186 116c16-2 32-2 49 0v34c-16 2-33 2-49 0z" fill="#c98a5e"/>
+      <path d="M108 248c5-18 9-33 16-50 58-3 116-3 172 0 7 16 12 32 16 50" fill="#49767d"/>
+      <g fill="#2f3b52" stroke="none"><circle cx="152" cy="226" r="7"/><circle cx="268" cy="226" r="7"/><circle cx="36" cy="42" r="5"/><circle cx="386" cy="42" r="5"/><circle cx="34" cy="232" r="5"/><circle cx="388" cy="232" r="5"/></g>
+    </svg>
+    <button id="play" aria-pressed="false">press play</button>
+  </section>
+  <section class="card"><ol id="songs"><li>one for boiling the kettle</li><li>one for dancing with the broom</li><li>the sad one, for the onions</li><li>one that ends when the timer does</li></ol></section>
+</main>
+<script>
+  // Four tiny tunes, played on a made-up music box.
+  const tunes = ['C5 E5 G5 E5 C5 E5 G5 -', 'G4 C5 C5 E5 D5 C5 E5 G5', 'A4 C5 E5 D5 C5 B4 A4 -', 'E5 D5 C5 G4 C5 - C5 -'];
+  const steps = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, play = document.getElementById('play'), tape = document.getElementById('tape'), songs = [...document.querySelectorAll('#songs li')];
+  let sound, timer, beat = 0;
+  function note() {
+    const song = Math.floor(beat / 16) % 4, n = tunes[song].split(' ')[beat % 8];
+    songs.forEach((li, i) => li.classList.toggle('now', i === song));
+    beat++;
+    if (n === '-') return;
+    const t = sound.currentTime, o = sound.createOscillator(), g = sound.createGain();
+    o.type = 'triangle'; o.frequency.value = 261.63 * 2 ** (steps[n[0]] / 12 + (n[1] - 4));
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+    o.connect(g).connect(sound.destination); o.start(t); o.stop(t + 1.2);
+  }
+  play.onclick = () => {
+    const on = tape.classList.toggle('playing');
+    play.textContent = on ? 'stop the tape' : 'press play'; play.setAttribute('aria-pressed', on);
+    clearInterval(timer);
+    if (on) { sound ??= new AudioContext(); sound.resume(); note(); timer = setInterval(note, 330); } else songs.forEach((li) => li.classList.remove('now'));
+  };
+</script>
+</body></html>

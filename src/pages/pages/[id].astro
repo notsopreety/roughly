@@ -1,0 +1,79 @@
+---
+import Layout from '../../layouts/Layout.astro'; import Art from '../../components/Art.astro'; import Photo from '../../components/Photo.astro'; import Sky from '../../components/Sky.astro'; import Stamp from '../../components/Stamp.astro'; import Tags from '../../components/Tags.astro'; import Keepsake from '../../components/Keepsake.astro'; import Scribble from '../../components/Scribble.astro'; import Meadow from '../../components/Meadow.astro'; import Doodle from '../../components/Doodle.astro';
+import { getPages, longDate, named, opening, pictureUrl, toHtml } from '../../lib/diary'; import { canWrite } from '../../lib/guard'; import { plantNames } from '../../lib/marks';
+const pages = await getPages(), i = pages.findIndex((p) => p.id === named(Astro.params.id));
+if (i < 0) return Astro.rewrite('/404');
+const page = pages[i], newer = pages[i - 1], older = pages[i + 1], mine = canWrite(Astro.request), html = page.kind === 'html';
+const to = (id: string) => `/pages/${encodeURIComponent(id)}`, raw = `/raw/${encodeURIComponent(page.id)}`;
+const garden = ['fern', 'wild-rose', 'tickseed', 'gentian', 'poppy'].filter((p) => p !== page.plant);
+const hold = (['tape', 'clip', 'pin', 'stitch', 'corners'] as const)[page.title.length % 5];
+---
+<Layout title={page.title} description={opening(page, 150)} picture={page.picture && pictureUrl(page.picture)}>
+  {html ? <article class={`whole ink-${page.ink}`}>
+    <header class="leaf whole-head">
+      <Art name={`splash-${page.ink}`} class="wash" eager />
+      <div class="grow"><p class="when"><time datetime={page.date}>{longDate(page.date)}</time>{page.weather && <Sky sky={page.weather} named />}{page.mood && <span>feeling {page.mood}</span>}</p><h1>{page.title}</h1></div>
+      <a class="button quiet" href={raw} target="_blank" data-full><Doodle id="maximize" /> Fill the screen</a>
+      <Stamp page={page} />
+    </header>
+    <iframe class="pasted" data-src={raw} title={page.title} allow="fullscreen; autoplay" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-modals allow-forms allow-downloads"></iframe>
+    <noscript><p class="leaf"><a href={raw}>Open this page on its own</a></p></noscript>
+    <div class="leaf whole-foot"><Tags tags={page.tags} />{page.keepsakes.length > 0 && <div class="kept">{page.keepsakes.map((k, n) => <Keepsake item={k} tilt={n % 2 ? '-1.8deg' : '1.5deg'} />)}</div>}<Meadow plants={[...garden, page.plant]} /></div>
+  </article>
+  : <article class={`spread entry ink-${page.ink}`}>
+    <div class="leaf ruled">
+      <Art name="ink-blue" class="blot low" />
+      <header class="entry-head">
+        <Art name={`splash-${page.ink}`} class="wash" eager />
+        <Stamp page={page} />
+        <p class="when"><time datetime={page.date}>{longDate(page.date)}</time>{page.weather && <Sky sky={page.weather} named />}</p>
+        <h1>{page.title}</h1><Scribble kind="underline" />
+        {page.mood && <p class="mood">feeling {page.mood}</p>}
+      </header>
+      <div class="writing" set:html={toHtml(page.body)} />
+      <Tags tags={page.tags} />
+      <Meadow plants={garden} />
+    </div>
+    <aside class="leaf side" aria-label="Kept with this page">
+      <Art name="coffee" class="coffee" />
+      {page.picture && <div class="on-lace"><Art name="lace" class="lace" /><Photo page={page} hold={hold} eager /></div>}
+      {page.stickers.length > 0 && <div class="sticker-strip" aria-hidden="true">{page.stickers.map((s) => <Doodle id={s.id} size="3.6rem" style={`left:${s.x}%;top:${s.y}%;rotate:${s.turn}deg`} />)}</div>}
+      {page.keepsakes.map((k, n) => <Keepsake item={k} tilt={n % 2 ? '-1.8deg' : '1.5deg'} />)}
+      <figure class="pressed scrap paper-white"><Art name={`splash-${page.ink}`} /><Art name={page.plant} class="plant" /><i class="strip" aria-hidden="true"></i><figcaption>{plantNames[page.plant].toLowerCase()}, pressed {longDate(page.date).split(' ').slice(1, 3).join(' ')}</figcaption></figure>
+      {!page.picture && !page.keepsakes.length && <div class="garden"><Art name="branch" class="plant" /></div>}
+    </aside>
+  </article>}
+  <footer class="leaf after">
+    <nav class="turn" aria-label="Nearby pages">{newer ? <a href={to(newer.id)} rel="prev"><Scribble kind="arrow" class="back" /><span><small>the page after</small>{newer.title}</span></a> : <span />}{older ? <a href={to(older.id)} rel="next"><span><small>the page before</small>{older.title}</span><Scribble kind="arrow" /></a> : <span />}</nav>
+    {mine && <div class="mine"><a class="button quiet" href={`/write?id=${encodeURIComponent(page.id)}`}><Doodle id="pencil" /> Change this page</a><button class="button quiet" type="button" data-ask><Doodle id="trash" /> Tear it out</button></div>}
+  </footer>
+  {mine && <dialog class="slip" aria-labelledby="tear"><h2 id="tear">Tear this page out?</h2><p>It moves to the <b>diary/.bin</b> folder, so you can still rescue it.</p><form method="post" action="/api/remove"><input type="hidden" name="id" value={page.id} /><button class="button" type="button" data-keep>Keep it</button><button class="button danger">Tear it out</button></form></dialog>}
+</Layout>
+<script>
+  const slip = document.querySelector<HTMLDialogElement>('dialog.slip');
+  document.querySelector('[data-ask]')?.addEventListener('click', () => slip?.showModal());
+  document.querySelector('[data-keep]')?.addEventListener('click', () => slip?.close());
+
+  // Turn the page with the arrow keys.
+  addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || slip?.open || (e.target as Element).closest('input, textarea, select, iframe')) return;
+    const rel = { ArrowLeft: 'prev', ArrowRight: 'next' }[e.key];
+    if (rel) document.querySelector<HTMLAnchorElement>(`.after a[rel=${rel}]`)?.click();
+  });
+
+  const frame = document.querySelector<HTMLIFrameElement>('.pasted');
+  if (frame) {
+    // The page tells us how tall it is. Listen first, then load it.
+    addEventListener('message', (e) => {
+      const h = e.source === frame.contentWindow && Number(e.data?.diaryHeight);
+      if (h && !document.fullscreenElement) frame.style.height = `${Math.min(30000, Math.max(240, h))}px`;
+    });
+    frame.src = frame.dataset.src!;
+    // iPhones can't fill the screen with a frame, so there the link opens the page by itself.
+    document.querySelector('[data-full]')?.addEventListener('click', (e) => {
+      if (!frame.requestFullscreen || !document.fullscreenEnabled) return;
+      e.preventDefault();
+      frame.requestFullscreen().then(() => frame.focus(), () => open(frame.dataset.src, '_blank'));
+    });
+  }
+</script>

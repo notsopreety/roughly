@@ -1,0 +1,12 @@
+---
+import Layout from '../../layouts/Layout.astro'; import Post from '../../components/Post.astro'; import Side from '../../components/Side.astro'; import Scribble from '../../components/Scribble.astro'; import Art from '../../components/Art.astro';
+import { getPages, named } from '../../lib/diary';
+const all = await getPages(), tag = named(Astro.params.tag).toLowerCase(), pages = all.filter((p) => p.tags.includes(tag));
+if (!pages.length) return Astro.rewrite('/404');
+---
+<Layout title={`#${tag}`}>
+  <div class="spread"><div class="leaf feed">
+    <header class="page-head"><Art name="stroke-ochre" class="brush" eager /><h1>#{tag}</h1><p>{pages.length === 1 ? 'one page' : `${pages.length} pages`}</p></header>
+    {pages.map((page, n) => <>{n > 0 && <Scribble kind="grass" class="between" />}<Post page={page} n={n} /></>)}
+  </div><Side pages={all} /></div>
+</Layout>

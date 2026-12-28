@@ -1,0 +1,24 @@
+---
+import { longDate, monthName, type Page } from '../lib/diary';
+import { skyNames } from '../lib/marks';
+interface Props { month: string; pages: Page[]; level?: 'h2' | 'h3' }
+const { month, pages, level: H = 'h3' } = Astro.props;
+const [y, m] = month.split('-').map(Number);
+const blanks = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7, days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+const on = new Map<number, Page[]>();
+for (const p of [...pages].reverse()) { const d = +p.date.slice(8); on.set(d, [...(on.get(d) ?? []), p]); }
+---
+<div class="calendar">
+  <H>{monthName(`${month}-01`)}</H>
+  <div class="days" aria-hidden="true">{['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'].map((d) => <b>{d}</b>)}</div>
+  <ol class="days">
+    {Array.from({ length: days }, (_, i) => {
+      const d = i + 1, here = on.get(d);
+      return <li style={d === 1 && blanks ? `grid-column-start:${blanks + 1}` : undefined}>
+        {here ? <a href={here.length > 1 ? `/pages?day=${here[0].date}` : `/pages/${encodeURIComponent(here[0].id)}`} class={`ink-${here[0].ink}`} title={here.map((p) => p.title).join(', ')} aria-label={`${longDate(here[0].date)}: ${here.map((p) => p.title).join(', ')}`}>
+          <span>{d}</span>{here[0].weather ? <svg viewBox="0 0 32 32" aria-hidden="true"><use href={`#${here[0].weather}`}></use></svg> : <svg viewBox="0 0 48 48" aria-hidden="true"><use href="/doodles.svg#pencil"></use></svg>}
+        </a> : <span>{d}</span>}
+      </li>;
+    })}
+  </ol>
+</div>

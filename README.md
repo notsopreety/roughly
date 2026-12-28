@@ -1,46 +1,71 @@
-# Astro Starter Kit: Basics
+# Roughly
 
-```sh
-npm create astro@latest -- --template basics
+A handwritten diary that runs on your own computer. Every page is a file in `diary/`.
+
+## Open it
+
+```
+pnpm install     # the first time
+pnpm diary       # builds it and opens the book at http://localhost:4321
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+`pnpm start` skips the build. `pnpm dev` is for changing the design.
 
-## 🚀 Project Structure
+## Write in it
 
-Inside of your Astro project, you'll see the following folders and files:
+Go to **Write**. Saving creates a file such as `diary/2026-12-28-the-day.md`, and photos go in `diary/pictures/`.
+Unfinished pages are remembered in the browser. Pages you tear out move to `diary/.bin/`.
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+You can also put files in `diary/` yourself. They show up when you reload:
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+- **`.md`**: plain writing with optional details at the top:
 
-## 🧞 Commands
+  ```
+  ---
+  title: Rain all day
+  date: 2026-12-27
+  weather: rain          # sun cloud rain snow wind fog moon
+  mood: slow and content
+  tags: [home, quiet days]
+  picture: window.webp   # a file in diary/pictures
+  alt: What the picture shows
+  caption: Written under it
+  pressed: poppy         # tickseed gentian wild-rose california-poppy baby-blue-eyes columbine fern mushroom
+  keepsakes:
+    - { type: note, text: Sit on the left next time. }
+    - { type: list, title: things that happened, items: [soup, soup again] }
+    - { type: receipt, title: Kiosk, lines: [[hot chocolate, "3.20"]], note: thanks }
+  ---
+  ```
 
-All commands are run from the root of the project, from a terminal:
+  `==words==` draws a pen circle around them.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+- **`.html`**: a whole page of its own. It keeps its look and scripts, but runs sealed off from the rest of the diary.
+  Styles and pictures must be inside the file or online. Use `font-family: Caveat` for the diary's handwriting.
+  The same details can go in a comment on the first line: `<!-- diary` … `-->`.
 
-## 👀 Want to learn more?
+To make it yours, change the name and introduction in `src/site.ts`, then delete the sample pages.
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+## Who can see it
+
+`pnpm diary` only answers on this computer. There is no password, and writing is only allowed from this computer.
+To keep a backup, copy the `diary/` folder. To keep it out of a public repository, add `diary/` to `.gitignore`.
+
+## Put it on Vercel
+
+1. Put this folder in a **private** GitHub repository, with `diary/` and `pnpm-lock.yaml` included.
+2. On Vercel, choose **Add New → Project** and pick the repository. There is nothing to set.
+
+After that, write here with `pnpm diary`, then commit and push. The new page is online once Vercel has rebuilt.
+
+Writing is switched off online, because Vercel can't keep files that are saved there.
+**Anyone with the address can read the diary.** Search engines are asked to stay out; `searchable` in `src/site.ts` changes that.
+
+## Credits
+
+- Pressed plants and butterflies: old botanical plates, public domain or CC0, from the Met (columbine), Rawpixel (California poppy), the Biodiversity Heritage Library on Flickr (fern, mushroom) and Flickr collections (the rest).
+- Robin and birds on a branch: Rawpixel, CC0. Shells: *Conus Gloria Maris* plate, Flickr, public domain.
+- Paper: ambientCG, CC0. Wood: Poly Haven, CC0.
+- Line doodles: [Doodle Icons](https://github.com/oreo-design/doodle-icons) by Nicole Tang, MIT.
+- Fonts: Caveat, Reenie Beanie and Shadows Into Light, SIL Open Font License.
+- Watercolours, ink, torn paper, washi tape, wax seals, lace, cloth, pictures, weather marks and colour stickers were made for this diary.

@@ -1,0 +1,6 @@
+---
+import { stickerHref } from '../lib/marks';
+interface Props { id: string; size?: string; class?: string; style?: string; label?: string }
+const { id, size = '1.3em', class: c, style = '', label } = Astro.props;
+---
+<svg class:list={['doodle', c]} style={`--size:${size};${style}`} viewBox="0 0 48 48" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}><use href={stickerHref(id)}></use></svg>

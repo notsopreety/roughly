@@ -1,0 +1,24 @@
+---
+import Layout from '../../layouts/Layout.astro'; import Calendar from '../../components/Calendar.astro'; import Art from '../../components/Art.astro'; import Scribble from '../../components/Scribble.astro'; import Meadow from '../../components/Meadow.astro'; import List from '../../components/List.astro';
+import { byMonth, getPages, longDate, plain } from '../../lib/diary';
+const all = await getPages(), day = Astro.url.searchParams.get('day'), q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 100);
+const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+const found = all.filter((p) => (!day || p.date === day) && words.every((w) => `${p.title} ${p.tags.join(' ')} ${p.mood ?? ''} ${plain(p)}`.toLowerCase().includes(w)));
+const validDay = day && all.some((p) => p.date === day) ? day : undefined;
+---
+<Layout title="All pages">
+  <div class="spread">
+    <div class="leaf stack">
+      <header class="page-head"><Art name="stroke-sky" class="brush" eager /><h1>{validDay ? longDate(validDay) : 'All pages'}</h1></header>
+      <form class="find" role="search" action="/pages"><label for="q">Look for something</label><div><input id="q" name="q" type="search" value={q} placeholder="rain, toast, the cat…" /><button class="button">Find</button></div></form>
+      {(q || day) && <p class="result">{found.length === 1 ? 'One page' : `${found.length} pages`}{q && <> with “{q}”</>}. <a href="/pages">Show them all</a></p>}
+      {byMonth(found).map(({ pages }, i) => <List pages={pages} divider={i > 0} />)}
+      {!found.length && <div class="blank"><Art name="mushroom" class="plant" /><h2>{all.length ? 'Not in this diary' : 'Nothing written yet'}</h2>{q && <p>Try fewer words, or a different spelling.</p>}</div>}
+      <Meadow plants={['poppy', 'baby-blue-eyes', 'fern', 'gentian', 'mushroom']} />
+    </div>
+    <aside class="leaf side" aria-label="Calendar"><Art name="coffee" class="coffee" /><div><h2>by the day</h2><Scribble kind="underline" /></div>
+      {byMonth(all).slice(0, 12).map((m) => <div class="scrap paper-grid month"><i class="strip" aria-hidden="true"></i><Calendar month={m.key} pages={m.pages} /></div>)}
+      <div class="garden"><Art name="splash-plum" /><Art name="columbine" class="plant" /></div>
+      {all.length > 1 && <a class="seal" href="/random"><Art name="wax-plum" /><span>break the seal<small>and let the book fall open anywhere</small></span></a>}</aside>
+  </div>
+</Layout>

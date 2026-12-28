@@ -1,0 +1,12 @@
+---
+// A postage stamp with the day's flower on it, cancelled on the day.
+import Art from './Art.astro';
+import { shortDate, type Page } from '../lib/diary';
+import { site } from '../site';
+interface Props { page: Page }
+const { page } = Astro.props;
+---
+<div class="stamped" aria-hidden="true">
+  <div class="stamp"><div><Art name={page.plant} eager /><b>{+page.date.slice(8)}</b></div></div>
+  <svg class="postmark" viewBox="0 0 170 84"><circle cx="42" cy="42" r="38" /><circle cx="42" cy="42" r="29" stroke-dasharray="3 4" /><path d="M82 22c12-7 18 7 30 0s18 7 30 0 16 5 24 1M84 36c12-7 18 7 30 0s18 7 30 0 14 5 22 1M84 50c12-7 18 7 30 0s18 7 30 0 14 5 22 1M81 64c12-7 18 7 30 0s18 7 30 0 16 5 24 1" /><text x="42" y="36">{shortDate(page.date)}</text><text x="42" y="54">{page.date.slice(0, 4)}</text></svg>
+</div>

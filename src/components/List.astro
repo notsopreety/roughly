@@ -1,0 +1,10 @@
+---
+import Art from './Art.astro';
+import { monthName, pictureUrl, shortDate, type Page } from '../lib/diary';
+import Sky from './Sky.astro'; import Scribble from './Scribble.astro';
+interface Props { pages: Page[]; divider?: boolean }
+const { pages, divider } = Astro.props;
+---
+{divider && <Scribble kind="loops" class="between" />}
+<section class="list scrap paper-white"><i class="strip" aria-hidden="true"></i><h2>{monthName(pages[0].date)}</h2>
+  <ul>{pages.map((p) => <li class={`ink-${p.ink}`}><span class="thumb" aria-hidden="true">{p.picture ? <img src={pictureUrl(p.picture)} alt="" loading="lazy" decoding="async" /> : <Art name={p.plant} />}</span><time datetime={p.date}>{shortDate(p.date)}</time><a href={`/pages/${encodeURIComponent(p.id)}`}>{p.title}</a>{p.weather && <Sky sky={p.weather} />}</li>)}</ul></section>

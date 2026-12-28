@@ -1,0 +1,9 @@
+---
+// A painting from src/assets/art, always decoration.
+import type { ImageMetadata } from 'astro';
+interface Props { name: string; class?: string; style?: string; eager?: boolean }
+const all = import.meta.glob<{ default: ImageMetadata }>('../assets/art/*.{webp,svg}', { eager: true });
+const { name, class: c, style, eager } = Astro.props;
+const art = (all[`../assets/art/${name}.webp`] ?? all[`../assets/art/${name}.svg`])?.default;
+---
+{art && <img src={art.src} width={art.width} height={art.height} alt="" class:list={['art', c]} style={style} loading={eager ? undefined : 'lazy'} decoding="async" />}

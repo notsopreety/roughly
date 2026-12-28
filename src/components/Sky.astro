@@ -1,0 +1,6 @@
+---
+import { skyNames, type Sky } from '../lib/marks';
+interface Props { sky: Sky; named?: boolean }
+const { sky, named } = Astro.props;
+---
+<span class="sky"><svg viewBox="0 0 32 32" role={named ? undefined : 'img'} aria-label={named ? undefined : skyNames[sky]} aria-hidden={named ? 'true' : undefined}><use href={`#${sky}`}></use></svg>{named && skyNames[sky]}</span>

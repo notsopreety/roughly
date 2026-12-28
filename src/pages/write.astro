@@ -1,0 +1,44 @@
+---
+import Layout from '../layouts/Layout.astro'; import Art from '../components/Art.astro'; import Meadow from '../components/Meadow.astro'; import Doodle from '../components/Doodle.astro'; import Scribble from '../components/Scribble.astro';
+import { getPage, pictureUrl } from '../lib/diary'; import { canWrite } from '../lib/guard'; import { plantNames, plants, skies, skyNames, stickerNames } from '../lib/marks';
+const mine = canWrite(Astro.request), id = Astro.url.searchParams.get('id');
+const page = id ? await getPage(id) : undefined;
+if (id && !page) return Astro.rewrite('/404');
+if (!mine) Astro.response.status = 403;
+const d = new Date(), today = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10), html = page?.kind === 'html';
+---
+<Layout title={page ? 'Change a page' : 'Write'}>
+{!mine ? <div class="leaf"><div class="blank"><Art name="gentian" class="plant" /><h1>This pen stays at home</h1><p>Pages can only be written on the computer the diary lives on.</p><a class="button" href="/">Back to the diary</a></div></div> :
+<form class="spread write" method="post" action="/api/save" enctype="multipart/form-data" data-id={page?.id ?? ''}>
+  <div class="leaf ruled">
+    <header class="page-head"><Art name="stroke-rose" class="brush" eager /><h1>{page ? 'Change this page' : 'Dear diary,'}</h1></header>
+    {page && <input type="hidden" name="id" value={page.id} />}
+    <p class="problem" role="alert" hidden></p>
+    <div class="row"><div class="field grow"><label for="title">What to call it</label><input id="title" name="title" maxlength="120" value={page?.title} autocomplete="off" placeholder="the day in a few words" /></div>
+    <div class="field"><label for="date">The day</label><input id="date" name="date" type="date" required value={page?.date ?? today} /></div></div>
+    <fieldset class="how"><legend>How it goes in</legend>
+      <label><input type="radio" name="how" value="text" checked={!html} /><span><Doodle id="pencil" /> Write it here</span></label>
+      <label><input type="radio" name="how" value="file" checked={html} /><span><Doodle id="scissors" /> Paste in an HTML file</span></label></fieldset>
+    <div class="field by-text"><label for="text">The page</label><div class="pens" role="group" aria-label="Pens"><button type="button" data-wrap="**" title="Bold (Ctrl B)"><b>bold</b></button><button type="button" data-wrap="*" title="Slanted (Ctrl I)"><i>slanted</i></button><button type="button" data-wrap="=="><mark>circled</mark></button><button type="button" data-start="&gt; ">quote</button><button type="button" data-start="- ">list</button><button type="button" data-line="---">divider</button></div><textarea id="text" name="text" rows="12" placeholder="Today…">{html ? '' : page?.body}</textarea><p class="hint"><span data-count></span>{html && ' Writing here replaces the HTML page.'}</p></div>
+    <div class="field by-file"><label for="page">HTML file</label><input id="page" name="page" type="file" accept=".html,.htm,text/html" /><p class="hint">{html ? 'Leave this empty to keep the page as it is.' : 'It keeps its own look. Pictures and styles need to be inside the file, or online.'}</p></div>
+    <div class="save"><button class="button big"><Doodle id="heart" /> {page ? 'Save the changes' : 'Keep this page'}</button><a href={page ? `/pages/${page.id}` : '/'}>Never mind</a><span class="draft" role="status"></span></div>
+    <Meadow plants={['gentian', 'california-poppy', 'fern', 'columbine', 'poppy']} />
+  </div>
+  <div class="leaf side">
+    <Art name="ink-blue" class="blot" />
+    <fieldset class="picks skies scrap paper-grid"><legend>The sky was</legend><label><input type="radio" name="weather" value="" checked={!page?.weather} /><span><Doodle id="search" /><small>Didn't look</small></span></label>
+      {skies.map((s) => <label><input type="radio" name="weather" value={s} checked={page?.weather === s} /><span><svg viewBox="0 0 32 32" aria-hidden="true"><use href={`#${s}`}></use></svg><small>{skyNames[s]}</small></span></label>)}</fieldset>
+    <div class="field"><label for="mood">Feeling</label><input id="mood" name="mood" maxlength="80" value={page?.mood} autocomplete="off" placeholder="slow and content" /></div>
+    <div class="field"><label for="tags">About</label><input id="tags" name="tags" value={page?.tags.join(', ')} autocomplete="off" autocapitalize="none" placeholder="home, walks" /><p class="hint">Put commas between them.</p></div>
+    <div class="field"><label for="photo">A picture</label><img class="preview" src={page?.picture && pictureUrl(page.picture)} alt="" hidden={!page?.picture} /><input id="photo" name="photo" type="file" accept="image/*" />
+      {page?.picture && <label class="tick"><input type="checkbox" name="drop" value="1" /> Take the old picture out</label>}</div>
+    <div class="with-photo"><div class="field"><label for="caption">Written under it</label><input id="caption" name="caption" maxlength="120" value={page?.caption} /></div>
+    <div class="field"><label for="alt">What it shows</label><input id="alt" name="alt" maxlength="300" value={page?.alt} /><p class="hint">For anyone who can't see it.</p></div></div>
+    <fieldset class="picks plants scrap paper-white"><legend>Press a flower</legend><label><input type="radio" name="pressed" value="" checked={!page?.pressed} /><span><Doodle id="leaf" /><small>Surprise me</small></span></label>
+      {plants.map((p) => <label><input type="radio" name="pressed" value={p} checked={page?.pressed === p} /><span><Art name={p} /><small>{plantNames[p]}</small></span></label>)}</fieldset>
+    <fieldset class="tray scrap paper-pink"><legend>Stickers</legend><div class="sticker-strip"></div><p class="hint" role="status" data-said>Tap one to stick it on, then drag it about.</p>
+      <div class="sheet">{Object.entries(stickerNames).map(([s, name]) => <button type="button" data-sticker={s} aria-label={name}><Doodle id={s} size="2.2rem" /></button>)}</div><input type="hidden" name="stickers" value={JSON.stringify(page?.stickers ?? [])} /></fieldset>
+  </div>
+</form>}
+</Layout>
+<script>import '../scripts/write';</script>
