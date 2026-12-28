@@ -3,7 +3,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { parse, stringify } from 'yaml';
-import { marked, type Tokens } from 'marked';
+import { unmark } from './pens';
 import { z } from 'astro/zod';
 import { site } from '../site';
 import { inks, plants, skies, stickerIds, type Ink, type Plant } from './marks';
@@ -175,34 +175,13 @@ export const named = (part = '') => { try { return decodeURIComponent(part); } c
 export const pictureUrl = (name: string) => (/^https?:/.test(name) ? name : `/photos/${encodeURIComponent(path.basename(name))}`);
 
 /* ---------- words ---------- */
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-const safe = (href: string) => /^(https?:|mailto:|\/(?!\/)|#|[^:]*$)/i.test(href.replace(/[\s\u0000-\u001f]/g, ''));
-marked.use({
-  // ==words== get a pen circle around them.
-  extensions: [{
-    name: 'circled', level: 'inline',
-    start: (src: string) => src.indexOf('=='),
-    tokenizer(src: string) { const m = /^==(?=\S)([^\n]*?\S)==/.exec(src); if (m) return { type: 'circled', raw: m[0], tokens: this.lexer.inlineTokens(m[1]) }; },
-    renderer(token) { return `<mark>${this.parser.parseInline(token.tokens ?? [])}</mark>`; },
-  }],
-  breaks: true, gfm: true,
-  renderer: {
-    html: ({ text }: Tokens.HTML | Tokens.Tag) => esc(text), // HTML belongs in an .html page, where it is sealed off
-    link({ href, tokens }: Tokens.Link) {
-      const words = this.parser.parseInline(tokens);
-      return safe(href) ? `<a href="${esc(href)}"${/^https?:/i.test(href) ? ' rel="noopener"' : ''}>${words}</a>` : words;
-    },
-    image: ({ href, text }: Tokens.Image) => (safe(href) ? `<img src="${esc(/^(https?:|\/)/i.test(href) ? href : pictureUrl(href))}" alt="${esc(text)}" loading="lazy">` : esc(text)),
-    heading({ tokens, depth }: Tokens.Heading) { const n = Math.min(6, depth + 1); return `<h${n}>${this.parser.parseInline(tokens)}</h${n}>`; },
-  },
-});
-export const toHtml = (body: string) => marked.parse(body, { async: false });
+export { toHtml } from './pens';
 
 /** Plain words, for search and previews. */
 export function plain(page: Page) {
   const s = page.kind === 'html'
     ? decode((page.body.match(/<body[^>]*>([\s\S]*)<\/body>/i)?.[1] ?? page.body).replace(/<(script|style|svg|template|head|button|select)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' '))
-    : page.body.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^\s*(#+|>|[-*]|\d+\.)\s+/gm, '').replace(/^---+$/gm, '').replace(/[*_`~]|==/g, '');
+    : unmark(page.body);
   return s.replace(/\s+/g, ' ').trim();
 }
 export function opening(page: Page, length = 230) {

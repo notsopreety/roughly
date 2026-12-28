@@ -8,7 +8,7 @@ const to = (id: string) => `/pages/${encodeURIComponent(id)}`, raw = `/raw/${enc
 const garden = ['fern', 'wild-rose', 'tickseed', 'gentian', 'poppy'].filter((p) => p !== page.plant);
 const hold = (['tape', 'clip', 'pin', 'stitch', 'corners'] as const)[page.title.length % 5];
 ---
-<Layout title={page.title} description={opening(page, 150)} share={page.id} entry={{ date: page.date, tags: page.tags, picture: page.picture && pictureUrl(page.picture) }}>
+<Layout sky={page.weather} title={page.title} description={opening(page, 150)} share={page.id} entry={{ date: page.date, tags: page.tags, picture: page.picture && pictureUrl(page.picture) }}>
   {html ? <article class={`whole ink-${page.ink}`}>
     <header class="leaf whole-head">
       <Art name={`splash-${page.ink}`} class="wash" eager />

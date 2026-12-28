@@ -1,7 +1,9 @@
 ---
-import '../styles/diary.css'; import '../styles/booth.css';
+import '../styles/diary.css'; import '../styles/booth.css'; import '../styles/shelf.css'; import '../styles/pens.css';
 import { ClientRouter } from 'astro:transitions';
 import Art from '../components/Art.astro'; import Drawings from '../components/Drawings.astro'; import Doodle from '../components/Doodle.astro';
+import Patro from '../components/Patro.astro'; import kalam from '../assets/fonts/kalam-devanagari-400-normal.woff2?url';
+import { digits, getPatro } from '../lib/patro'; import { weathers, type Weather } from '../lib/weathers';
 import { canWrite } from '../lib/guard';
 import { author, home } from '../lib/seo';
 import { me } from '../me';
@@ -14,8 +16,10 @@ interface Props {
   entry?: { date: string; tags: string[]; picture?: string };
   /** Keep this page out of search engines. */
   hidden?: boolean;
+  /** The weather over this page, unless another is picked. */
+  sky?: Weather;
 }
-const { title, description = `${site.about} ${me.name}'s diary.`, share = 'home', entry, hidden } = Astro.props;
+const { title, description = `${site.about} ${me.name}'s diary.`, share = 'home', entry, hidden, sky } = Astro.props, now = await getPatro(), bs = now.bs;
 const at = Astro.url.pathname, mine = canWrite(Astro.request), base = home(Astro.url), p = Number(Astro.url.searchParams.get('p'));
 const canonical = `${base}${at === '/' ? '/' : at.replace(/\/$/, '')}${at === '/' && p > 1 ? `?p=${p}` : ''}`, image = `${base}/og/${encodeURIComponent(share)}.png`;
 const full = title ? `${title} · ${site.name}` : `${site.name}, a diary by ${me.name}`;
@@ -51,6 +55,7 @@ const tabs = [
     <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" /><link rel="manifest" href="/site.webmanifest" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {/* Must come before the router: browsers call these in the order they were added. A page that handles Back itself sets `diaryBack`. */}
     <script is:inline>addEventListener('popstate', (e) => { if (window.diaryBack?.()) e.stopImmediatePropagation(); });</script>
+    <link rel="preload" href={kalam} as="font" type="font/woff2" crossorigin />
     <ClientRouter fallback="swap" />
     <meta name="theme-color" content="#3a2417" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -60,14 +65,28 @@ const tabs = [
     <a class="skip" href="#main">Skip to the page</a>
     <Drawings />
     <div class="book">
+      <div class="shelf">
+        <button class:list={['pad', (bs?.holiday || now.weekday === 'Saturday') && 'off']} type="button" popovertarget="patro" aria-label={`Today in Nepal: ${bs ? `${bs.day} ${bs.month} ${bs.year}, ` : ''}${now.weekday}`}><small lang="ne">{bs?.monthNe ?? now.weekdayShort}</small>{bs ? <b lang="ne">{digits(bs.day)}</b> : <b>{+now.day.slice(8)}</b>}</button>
+        <p class="grow"><b lang="ne">{now.weekdayNe}{bs && `, ${bs.monthNe} ${digits(bs.day)}`}</b>{now.date}</p>
+        <div class="controls" role="group" aria-label="Weather, music and sound effects">
+          <button class="block" type="button" popovertarget="weather" data-weather-open aria-label="Weather"><svg viewBox="0 0 32 32" aria-hidden="true"><use href={`#${sky ?? 'no-weather'}`}></use></svg><span aria-hidden="true">sky</span></button>
+          <button class="block" type="button" role="switch" aria-checked="false" aria-label="Music for the weather" data-music><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 36V12c7-1 14-3 21-5v24M17 19c7-1 14-3 21-5M17 36c0 4-3 6-6 6s-5-2-5-5 3-5 6-5 5 1 5 4zM38 31c0 4-3 6-6 6s-5-2-5-5 3-5 6-5 5 1 5 4z" /></svg><span aria-hidden="true">music</span></button>
+          <label class="rocker"><input type="checkbox" role="switch" aria-label="Sound effects" data-sounds /><span class="off"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 19c4-1 7-1 10-1 4-4 7-7 11-9 1 10 1 20 0 30-4-2-7-5-11-9-3 0-6 0-10-1-1-3-1-7 0-10z" /><path d="M34 19l9 10M43 19l-9 10" /></svg></span><span class="on"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 19c4-1 7-1 10-1 4-4 7-7 11-9 1 10 1 20 0 30-4-2-7-5-11-9-3 0-6 0-10-1-1-3-1-7 0-10z" /><path d="M34 18c3 4 3 8 0 12M39 13c6 7 6 15 0 22" /></svg></span></label>
+        </div>
+      </div>
+      <div id="patro" class="patro-box" popover data-drop><Patro level="p" /></div>
+      <div id="weather" class="weather-box" popover data-drop><h2>What's it like out?</h2>
+        <ul>{[['page', 'as-was', 'As it was'], ...Object.entries(weathers).map(([id, w]) => [id, id, w.name]), ['off', 'no-weather', 'None']].map(([value, icon, name]) => <li><label><input type="radio" name="over-the-page" value={value} /><span><svg viewBox="0 0 32 32" aria-hidden="true"><use href={`#${icon}`}></use></svg>{name}</span></label></li>)}</ul>
+        <p>“As it was” gives each page the weather of its day. The music button plays something to match.</p></div>
       <nav aria-label="Main"><ul class="tabs">{tabs.map((t) => <li><a href={t.href} aria-current={t.here ? 'page' : undefined}><Doodle id={t.icon} />{t.name}</a></li>)}</ul></nav>
-      <div class="cover"><main id="main" tabindex="-1"><slot /></main><a class="ribbon" href="#top"><span>Back to the top</span></a></div>
+      <div class="cover"><main id="main" tabindex="-1" data-sky={sky}><slot /></main><a class="ribbon" href="#top"><span>Back to the top</span></a></div>
     </div>
     <footer class="desk" aria-hidden="true">
       <Art name="shell-round" /><Art name="shell-cone" />
       <svg class="pencil" viewBox="0 0 420 34"><path d="M58 5L6 17l52 12z" fill="#ecd3a4" stroke="#6b4a2a" stroke-width="1.5" /><path d="M22 13L6 17l16 5z" fill="#2f2c35" /><path d="M58 5h296v24H58c5-4 5-8 0-12 5-4 5-8 0-12z" fill="#d99a2b" /><path d="M58 13h296v8H60z" fill="#efb84a" /><path d="M58 5h296M58 29h296" stroke="#7a4d12" stroke-width="1.5" /><path d="M354 4h30v26h-30z" fill="#b9bcc4" /><path d="M360 4v26M368 4v26M376 4v26" stroke="#7d818c" stroke-width="2" /><path d="M384 5h18c10 3 10 21 0 24h-18z" fill="#d9828a" stroke="#8d4850" stroke-width="1.5" /></svg>
       <Art name="shell-fan" />
+      <Doodle id="a-coffee" size="5rem" />
     </footer>
-    <script>import '../scripts/warm'; import '../scripts/oneko';</script>
+    <script>import '../scripts/sounds'; import '../scripts/warm'; import '../scripts/oneko'; import '../scripts/weather';</script>
   </body>
 </html>

@@ -31,3 +31,13 @@ if (!line?.saveData && !/2g/.test(line?.effectiveType ?? '')) {
 let timer = 0;
 document.addEventListener('astro:before-preparation', () => { clearTimeout(timer); timer = window.setTimeout(() => document.documentElement.classList.add('turning'), 220); });
 for (const e of ['astro:before-swap', 'astro:page-load']) document.addEventListener(e, () => { clearTimeout(timer); document.documentElement.classList.remove('turning'); });
+
+/* Have a new page's first pictures ready to paint, so nothing pops in after it appears. */
+document.addEventListener('astro:before-preparation', (event) => {
+  const e = event as Event & { to: URL; newDocument: Document; loader: () => Promise<void> }, load = e.loader;
+  e.loader = async () => {
+    await load();
+    const first = [...(e.newDocument?.querySelectorAll('img[src]:not([loading=lazy])') ?? [])].slice(0, 14).map((el) => new URL(el.getAttribute('src')!, e.to)).filter((u) => u.origin === location.origin);
+    await Promise.race([Promise.all(first.map((u) => { const i = new Image(); i.src = u.href; return i.decode().catch(() => {}); })), new Promise((r) => setTimeout(r, 300))]);
+  };
+});

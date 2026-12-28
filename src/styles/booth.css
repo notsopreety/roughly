@@ -1,9 +1,7 @@
-/* ---------- turning from page to page ---------- */
+/* ---------- going from page to page: a plain, instant change ---------- */
 ::view-transition { background: #3a2417; }
-::view-transition-old(root) { animation: page-out .2s ease-in both; } ::view-transition-new(root) { animation: page-in .34s cubic-bezier(.2, .7, .3, 1) both; }
-@keyframes page-out { to { opacity: 0; transform: translateX(-14px); } } @keyframes page-in { from { opacity: 0; transform: translateX(18px); } }
-html[data-astro-transition=back]::view-transition-old(root) { animation-name: page-out-back; } html[data-astro-transition=back]::view-transition-new(root) { animation-name: page-in-back; }
-@keyframes page-out-back { to { opacity: 0; transform: translateX(14px); } } @keyframes page-in-back { from { opacity: 0; transform: translateX(-18px); } }
+::view-transition-group(root), ::view-transition-image-pair(root) { animation: none; isolation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 html.turning::after { content: ''; position: fixed; z-index: 99; left: 0; top: 0; height: 5px; width: 100%; background: #ffd879; border-radius: 0 60% 40% 0; transform-origin: left; animation: scribble 6s cubic-bezier(.1, .7, .2, 1) both; } @keyframes scribble { from { transform: scaleX(0); } to { transform: scaleX(.94); } }
 
 /* ---------- strings and lights ---------- */

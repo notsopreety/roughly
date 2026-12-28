@@ -1,0 +1,15 @@
+Weather music and sounds, all CC0 (public domain) from opengameart.org. Trimmed, levelled and re-encoded.
+
+rain.mp3, sun.mp3     School Day Rain / Sun, kiluaboy
+snow.mp3              Through the Snow, cleytonkauffman
+wind.mp3              Apple Cider, Zane Little Music
+cloud.mp3             Hot Springs Town, Kistol
+moon.mp3              November Snow, The Cynic Project (cynicmusic.com)
+fog.mp3               Another August, The Cynic Project
+storm.mp3             Vaporware, The Cynic Project
+petals.mp3            music box track 2, aureolusomicron
+near-rain.mp3         rain, ylmir
+near-storm.mp3        rain and thunder, wuxiascrub
+near-wind.mp3         Winter Wind, wipics
+near-birds.mp3        birds, isaiah658
+near-crickets.mp3     crickets, wolfgang

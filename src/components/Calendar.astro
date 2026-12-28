@@ -1,6 +1,6 @@
 ---
 import { longDate, monthName, type Page } from '../lib/diary';
-import { skyNames } from '../lib/marks';
+import { skyNames } from '../lib/marks'; import { me } from '../me'; import Doodle from './Doodle.astro';
 interface Props { month: string; pages: Page[]; level?: 'h2' | 'h3' }
 const { month, pages, level: H = 'h3' } = Astro.props;
 const [y, m] = month.split('-').map(Number);
@@ -17,7 +17,7 @@ for (const p of [...pages].reverse()) { const d = +p.date.slice(8); on.set(d, [.
       return <li style={d === 1 && blanks ? `grid-column-start:${blanks + 1}` : undefined}>
         {here ? <a href={here.length > 1 ? `/pages?day=${here[0].date}` : `/pages/${encodeURIComponent(here[0].id)}`} class={`ink-${here[0].ink}`} title={here.map((p) => p.title).join(', ')} aria-label={`${longDate(here[0].date)}: ${here.map((p) => p.title).join(', ')}`}>
           <span>{d}</span>{here[0].weather ? <svg viewBox="0 0 32 32" aria-hidden="true"><use href={`#${here[0].weather}`}></use></svg> : <svg viewBox="0 0 48 48" aria-hidden="true"><use href="/doodles.svg#pencil"></use></svg>}
-        </a> : <span>{d}</span>}
+        </a> : `${month.slice(5)}-${String(d).padStart(2, '0')}` === me.birthday ? <span title="My birthday"><Doodle id="cupcake" size="1.9rem" label="My birthday" /></span> : <span>{d}</span>}
       </li>;
     })}
   </ol>

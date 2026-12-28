@@ -1,14 +1,15 @@
 ---
-import Layout from '../layouts/Layout.astro'; import Post from '../components/Post.astro'; import Side from '../components/Side.astro'; import Scribble from '../components/Scribble.astro'; import Art from '../components/Art.astro';
+import Layout from '../layouts/Layout.astro'; import Post from '../components/Post.astro'; import Side from '../components/Side.astro'; import Scribble from '../components/Scribble.astro'; import Art from '../components/Art.astro'; import Meadow from '../components/Meadow.astro'; import Doodle from '../components/Doodle.astro';
 import { getPages } from '../lib/diary'; import { canWrite } from '../lib/guard'; import { site } from '../site';
 const pages = await getPages(), last = Math.max(1, Math.ceil(pages.length / site.postsPerPage));
 const at = Math.min(last, Math.max(1, Math.floor(Number(Astro.url.searchParams.get('p'))) || 1));
 const shown = pages.slice((at - 1) * site.postsPerPage, at * site.postsPerPage), kinds = ['vine', 'hearts', 'loops', 'grass'] as const;
 ---
-<Layout title={at > 1 ? `Older pages, ${at}` : undefined}>
+<Layout title={at > 1 ? `Older pages, ${at}` : undefined} sky={shown.find((p) => p.weather)?.weather}>
   <div class="spread">
     <div class="leaf feed">
       <header class="masthead">
+        <div class="bunting" aria-hidden="true">{[1, 2, 3, 4, 5, 6].map(() => <Doodle id="a-flags" />)}</div>
         <Art name="splash-rose" class="wash" eager /><Art name="splash-ochre" class="wash two" eager />
         <Art name="california-poppy" class="left" eager /><Art name="gentian" class="right" eager />
         <Art name="lace" class="lace" eager />
@@ -17,6 +18,8 @@ const shown = pages.slice((at - 1) * site.postsPerPage, at * site.postsPerPage),
       {shown.map((page, n) => <>{n > 0 && <Scribble kind={kinds[(n - 1) % 4]} class="between" />}<Post page={page} n={n} /></>)}
       {!pages.length && <div class="blank"><Art name="fern" class="plant" /><h2>Nothing written yet</h2><p>The first page can be about anything. Lunch counts.</p>{canWrite(Astro.request) && <a class="button" href="/write">Write the first page</a>}</div>}
       {last > 1 && <nav class="turn" aria-label="More pages">{at > 1 ? <a href={at === 2 ? '/' : `/?p=${at - 1}`} rel="prev"><Scribble kind="arrow" class="back" /> newer</a> : <span />}<span>{at} of {last}</span>{at < last ? <a href={`/?p=${at + 1}`} rel="next">older <Scribble kind="arrow" /></a> : <span />}</nav>}
+      <div class="foot-stickers live" aria-hidden="true">{(['a-kite', 'a-balloon', 'a-plane'] as const).map((id) => <Doodle id={id} size="5.5rem" />)}</div>
+      <Meadow plants={['tickseed', 'fern', 'wild-rose', 'gentian', 'poppy']} />
     </div>
     <Side pages={pages} />
   </div>

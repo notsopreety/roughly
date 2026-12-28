@@ -10,6 +10,8 @@ export const site = {
   searchable: true,
   /** Whose music and Discord the diary shows. */
   spotifyApi: 'https://api.samirbadaila.com.np/api/spotify',
+  /** Today's date in the Nepali calendar, shown on the shelf above the book. */
+  patroApi: 'https://api.samirbadaila.com.np/api/patro',
   discordId: '931511745284038696',
   /** The cat that runs after the pointer. */
   cat: true,

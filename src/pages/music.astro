@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro'; import Art from '../components/Art
 import { getMusic, tiny, type Song } from '../lib/music'; import { me } from '../me'; import { site } from '../site';
 const { recent, songs, artists, genres, whole } = await getMusic(), top = songs.slice(0, 10), first = recent[0] ?? songs[0];
 // What was played changes all day, so the CDN keeps this page for minutes, not until the next deploy.
-Astro.response.headers.set('Vercel-CDN-Cache-Control', whole ? 'max-age=300, stale-while-revalidate=86400' : 'max-age=20');
+Astro.response.headers.set('Vercel-CDN-Cache-Control', whole ? 'max-age=300, stale-while-revalidate=600' : 'max-age=20');
 const most = Math.max(...genres.map((g) => g.count), 1), inks = ['rose', 'sky', 'sage', 'ochre', 'plum'];
 const moves = { up: ['up', 'M4 16C8 12 10 8 12 3c3 5 5 9 9 13'], down: ['down', 'M4 6c4 4 6 8 8 13 3-5 5-9 9-13'], new: ['new', ''], same: ['', ''] } as const;
 // "2 hours ago" is worked out in the browser. This is what shows until then.
@@ -94,13 +94,15 @@ const any = recent.length + songs.length + artists.length > 0;
       return here ?? (await fetch(`/api/clip?track=${track}`, { signal }).then((r) => r.json()).then((j) => j.clip ?? '').catch(() => ''));
     }
     const mark = () => { deck.classList.toggle('spin', Boolean(on) || Boolean(live)); clips.forEach((b) => b !== main && b.setAttribute('aria-pressed', String(b === on))); main.textContent = on ? 'Stop' : 'Play a bit'; };
-    function stop() { audio.pause(); on = null; rest(); mark(); }
+    /** Asks the weather music to be quiet while a song plays. */
+    const hush = (quiet: boolean) => document.dispatchEvent(new CustomEvent('diary:hush', { detail: quiet }));
+    function stop() { audio.pause(); hush(false); on = null; rest(); mark(); }
     async function play(b: HTMLButtonElement) {
       if (on && (b === on || b === main)) return stop();
       const { clip, name, by, cover, link } = b.dataset;
       if (!clip) return;
       on = b; oops.textContent = ''; face(name, by, cover, link, 'just a bit of'); main.hidden = false; mark();
-      audio.src = clip; audio.volume = 0.8;
+      audio.src = clip; audio.volume = 0.8; hush(true);
       try { await audio.play(); } catch (e) { if (on === b && (e as Error).name !== 'AbortError') { stop(); oops.textContent = "That one won't play here. Try it in Spotify."; } }
     }
     clips.forEach((b) => b.addEventListener('click', () => play(b)));
@@ -116,6 +118,6 @@ const any = recent.length + songs.length + artists.length > 0;
       find(track).then((c) => { if (!c || track !== live?.track_id) return; liveClip = c; if (!on) { rest(); mark(); move(); } });
     }, signal);
     if (!last.clip) find(last.link?.match(/track\/(\w{22})/)?.[1]).then((c) => { if (c) { last.clip = c; if (!on && !live) rest(); } });
-    signal.addEventListener('abort', () => { audio.pause(); audio.removeAttribute('src'); clearInterval(tick); clearInterval(every); });
+    signal.addEventListener('abort', () => { audio.pause(); hush(false); audio.removeAttribute('src'); clearInterval(tick); clearInterval(every); });
   });
 </script>

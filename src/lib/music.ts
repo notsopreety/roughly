@@ -25,7 +25,7 @@ const fresh = 5 * 60_000;
 async function get(path: string, key: string): Promise<Raw[] | undefined> {
   const old = kept.get(path);
   if (old && Date.now() - old.at < fresh) return old.list;
-  if (!asking.has(path)) asking.set(path, (async () => {
+  const renew = async () => {
     try {
       const r = await fetch(`${site.spotifyApi}/${path}`, { signal: AbortSignal.timeout(7000) }), list = (await r.json())?.data?.[key];
       if (!r.ok || !Array.isArray(list)) throw new Error(`answered ${r.status}`);
@@ -36,8 +36,10 @@ async function get(path: string, key: string): Promise<Raw[] | undefined> {
       if (old) old.at = Date.now() - fresh + 60_000; // show the older list, ask again in a minute
       return old?.list;
     } finally { asking.delete(path); }
-  })());
-  return asking.get(path);
+  };
+  if (!asking.has(path)) asking.set(path, renew());
+  // Up to an hour old: show it at once and fetch the new list behind the scenes, so the page never waits.
+  return old && Date.now() - old.at < 60 * 60_000 ? old.list : asking.get(path);
 }
 const each = <T>(list: Raw[] | undefined, f: (x: Raw) => T) => (list ?? []).flatMap((x) => { try { return [f(x)]; } catch { return []; } });
 

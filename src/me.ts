@@ -3,11 +3,21 @@ export const me = {
   name: 'Samir Badaila',
   short: 'Samir',
   place: 'Kathmandu, Nepal',
+  /** Month and day. The year stays between us. */
+  birthday: '08-11',
   about: [
     "I'm a backend developer. It started with wondering how web apps work behind the scenes, and I never really stopped looking.",
-    'I like awkward problems, taking web systems apart to see how they tick, and getting a computer to do the boring bits.',
+    'I love listening to songs, sleeping (obviously), and anything to do with tech.',
+    "I want to learn everything and I master none of it. A little of this, a little of that. That's the plan, lol.",
   ],
-  likes: ['code', 'music', 'games'],
+  /** The report card: what, the mark, and what the teacher wrote. */
+  report: [
+    ['Listening to songs', 'A+', 'has to be asked to take the headphones off'],
+    ['Sleeping', 'A++', 'obviously'],
+    ['Tech things', 'A', 'asks what every button does'],
+    ['Learning something new', 'A', 'starts on Monday, every Monday'],
+    ['Mastering it', 'see me', 'a little of everything, lol'],
+  ],
   studying: { what: 'Computer Engineering', when: 'bachelor’s, since 2025', before: '+2 Computer Science at Nepal Kasthamandap, finished 2025' },
   desk: { 'the computer': ['Arch Linux', 'Hyprland', 'Quickshell', 'VS Code'], 'the languages': ['JavaScript', 'TypeScript', 'Python', 'PHP', 'C', 'Bash'], 'the usual pile': ['Node.js', 'Express', 'NestJS', 'FastAPI', 'MongoDB', 'Redis', 'Docker'] },
   story: [

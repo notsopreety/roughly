@@ -1,3 +1,4 @@
+import { stickerHref } from '../lib/marks';
 import { navigate } from 'astro:transitions/client';
 
 type Stuck = { id: string; x: number; y: number; turn: number };
@@ -11,13 +12,12 @@ document.addEventListener('astro:page-load', () => {
 
   /* stickers: tap to add, then drag, or use the arrow keys and Delete */
   const clamp = (n: number) => Math.round(Math.min(92, Math.max(8, n)) * 10) / 10;
-  const href = (id: string) => (id.startsWith('s-') ? `#${id}` : `/doodles.svg#${id}`);
   const keep = () => { hidden.value = JSON.stringify(stuck); saveDraft(); };
   function stick(s: Stuck) {
     const name = $(`[data-sticker="${s.id}"]`).getAttribute('aria-label')!, el = document.createElement('button');
     el.type = 'button'; el.className = 'stuck';
     el.setAttribute('aria-label', `${name} sticker. Arrow keys move it, Delete peels it off.`);
-    el.innerHTML = `<svg class="doodle" viewBox="0 0 48 48" aria-hidden="true"><use href="${href(s.id)}"></use></svg>`;
+    el.innerHTML = `<svg class="doodle" viewBox="0 0 48 48" aria-hidden="true"><use href="${stickerHref(s.id)}"></use></svg>`;
     const draw = () => { el.style.left = `${s.x}%`; el.style.top = `${s.y}%`; el.style.rotate = `${s.turn}deg`; };
     const peel = () => { stuck = stuck.filter((i) => i !== s); el.remove(); keep(); said.textContent = `${name} peeled off.`; };
     el.addEventListener('pointerdown', (e) => {
@@ -84,13 +84,27 @@ document.addEventListener('astro:page-load', () => {
     if (value.slice(a - n, a) === m && value.slice(b, b + n) === m) put(a - n, b + n, words, [a - n, b - n]);
     else put(a, b, m + words + m, [a + n, b + n]);
   };
-  form.querySelectorAll<HTMLElement>('.pens button').forEach((b) => b.addEventListener('click', () => {
+  form.querySelectorAll<HTMLElement>('.pens button:not([data-read])').forEach((b) => b.addEventListener('click', () => {
     const { wrap: w, start, line } = b.dataset, { selectionStart: a, selectionEnd: z, value } = text;
     if (w) return wrap(w);
     if (line) { const gap = value.slice(0, a).trim() ? '\n\n' : '', words = `${gap}${line}\n\n`; return put(z, z, words, [z + words.length, z + words.length]); }
     const from = value.lastIndexOf('\n', a - 1) + 1, words = value.slice(from, z).split('\n').map((l) => start + l).join('\n');
     put(from, z, words, [from + words.length, from + words.length]);
   }));
+  form.querySelectorAll<HTMLElement>('[data-put]').forEach((b) => b.addEventListener('click', () => {
+    if (!area.hidden) readBack(false);
+    const { selectionEnd: z, value } = text, words = `${value.slice(0, z).trim() ? '\n\n' : ''}${b.dataset.put}\n\n`;
+    put(z, z, words, [z + words.length, z + words.length]); text.scrollIntoView({ block: 'center' });
+  }));
+  const area = $('[data-readback]'), reader = $<HTMLButtonElement>('[data-read]');
+  async function readBack(on: boolean) {
+    if (on) {
+      try { const r = await fetch('/api/preview', { method: 'POST', body: text.value }); if (!r.ok) throw new Error(await r.text()); area.innerHTML = (await r.text()) || '<p>Nothing here yet.</p>'; }
+      catch (e) { return complain(e instanceof TypeError ? "The diary isn't answering, so it can't be read back just now." : (e as Error).message); }
+    }
+    area.hidden = !on; text.hidden = on; reader.setAttribute('aria-pressed', String(on)); reader.classList.toggle('on', on); reader.textContent = on ? 'keep writing' : 'read it back'; if (on) area.focus({ preventScroll: true }); else text.focus();
+  }
+  reader.addEventListener('click', () => readBack(area.hidden));
   text.addEventListener('keydown', (e) => {
     const m = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && ({ b: '**', i: '*' } as Record<string, string>)[e.key.toLowerCase()];
     if (m) { e.preventDefault(); wrap(m); }

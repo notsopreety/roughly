@@ -11,6 +11,15 @@ pnpm diary       # builds it and opens the book at http://localhost:4321
 
 `pnpm start` skips the build. `pnpm dev` is for changing the design.
 
+## The shelf above the book
+
+- **Calendar:** today in Nepal, in Bikram Sambat. Tap it for the tithi and any holiday. It comes from `patroApi` in `src/site.ts`.
+- **Sky:** weather over the pages. "As it was" uses the weather each page was given.
+- **Music:** a tune and background sounds to match the weather.
+- **Two-key switch:** sound effects. Off until someone turns it on.
+
+The about page is all in `src/me.ts`.
+
 ## Write in it
 
 Go to **Write**. Saving creates a file such as `diary/2026-12-28-the-day.md`, and photos go in `diary/pictures/`.
@@ -43,6 +52,21 @@ You can also put files in `diary/` yourself. They show up when you reload:
 - **`.html`**: a whole page of its own. It keeps its look and scripts, but runs sealed off from the rest of the diary.
   Styles and pictures must be inside the file or online. Use `font-family: Caveat` for the diary's handwriting.
   The same details can go in a comment on the first line: `<!-- diary` … `-->`.
+
+### More pens and papers
+
+**Write → More pens and papers** shows all of these, with a button that puts each one in.
+
+| Type | Get |
+| --- | --- |
+| `==circled==` `^^marker^^` `++wavy++` `~~crossed~~` | marks on the words |
+| `{red: words}` | coloured pen: red, blue, green, gold, purple, pink |
+| `%%hidden%%` | scribbled over until tapped. Still readable in the page's code, so not for real secrets |
+| `^[a small note]` `[[Ctrl]]` `:coffee:` | squeezed-in note, key, moving sticker |
+| `- [x] done` | drawn tick box |
+| `> [!idea] Title` | a slip: note, idea, love, careful, todo, song, sleep, food |
+| `::: sticky Title` … `:::` | sticky, letter, torn, chalk, fold, two |
+| `::: receipt` with `Tea \| Rs 40` lines | receipt, mixtape, timeline, rate |
 
 To make it yours, change the name and introduction in `src/site.ts`, then delete the sample pages.
 
@@ -77,6 +101,9 @@ For search and sharing there are `/sitemap.xml`, `/robots.txt`, `/rss.xml` and a
 - Robin and birds on a branch: Rawpixel, CC0. Shells: *Conus Gloria Maris* plate, Flickr, public domain.
 - Paper: ambientCG, CC0. Wood: Poly Haven, CC0.
 - The cat: [oneko.js](https://github.com/adryd325/oneko.js) by adryd, MIT. `cat: false` in `src/site.ts` sends it home.
+- Weather music and sounds: CC0, from OpenGameArt. Each author is named in `src/assets/weather/LICENSE.txt`.
+- Nepali handwriting: Kalam by the Indian Type Foundry, SIL Open Font License.
+- Page sounds: [Kenney](https://kenney.nl), CC0.
 - Line doodles: [Doodle Icons](https://github.com/oreo-design/doodle-icons) by Nicole Tang, MIT.
 - Fonts: Caveat, Reenie Beanie and Shadows Into Light, SIL Open Font License.
 - Watercolours, ink, torn paper, washi tape, wax seals, lace, cloth, pictures, weather marks and colour stickers were made for this diary.
