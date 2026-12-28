@@ -1,10 +1,12 @@
 ---
-// A string with little lights on it. `sag` is how far the middle hangs, set in CSS as --sag.
-interface Props { bulbs?: number; class?: string }
-const { bulbs = 9, class: c } = Astro.props;
-const at = Array.from({ length: bulbs }, (_, i) => (i + 0.5) / bulbs);
+// A string of little lights. `sag` is how far the middle hangs, set in CSS as --sag. All strings on a page hang on one wire
+// that runs down the edge (Wire.astro), blink together, and answer to one pull cord (scripts/lights.ts).
+interface Props { bulbs?: number; class?: string; cord?: boolean }
+const { bulbs = 9, class: c, cord = false } = Astro.props;
+const at = Array.from({ length: bulbs }, (_, i) => (i + 0.5) / bulbs), place = (t: number) => `left:${(t * 100).toFixed(1)}%;top:${(400 * t * (1 - t)).toFixed(1)}%`;
 ---
-<div class:list={['lights', c]} aria-hidden="true">
-  <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0Q50 200 100 0" /></svg>
-  {at.map((t, i) => <i class={`bulb b${i % 4}`} style={`left:${(t * 100).toFixed(1)}%;top:${(400 * t * (1 - t)).toFixed(1)}%;--w:${((i * 37) % 23) / 10}s`}></i>)}
+<div class:list={['lights', c]}>
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0Q50 200 100 0" /></svg>
+  {at.map((t, i) => <i class={`bulb b${i % 4}`} style={`${place(t)};--w:${-0.9 * (i % 4)}s`} aria-hidden="true"></i>)}
+  {cord && <button class="cord" type="button" role="switch" aria-checked="true" aria-label="Fairy lights" style={place((bulbs - 2) / bulbs)}><i aria-hidden="true"></i><span aria-hidden="true">lights</span></button>}
 </div>

@@ -1,6 +1,6 @@
 ---
 // A Nepali wall calendar for today.
-import { digits, getPatro } from '../lib/patro';
+import { digits, getPatro } from '../lib/patro'; import { me } from '../me';
 interface Props { level?: 'h2' | 'p' }
 const { level: H = 'h2' } = Astro.props, now = await getPatro(), bs = now.bs, off = bs?.holiday || now.weekday === 'Saturday';
 ---
@@ -10,5 +10,5 @@ const { level: H = 'h2' } = Astro.props, now = await getPatro(), bs = now.bs, of
     <svg class="flag" viewBox="0 0 44 56" role="img" aria-label="Flag of Nepal"><path d="M6 4c1 17 1 33 0 49M6 5c11 7 22 13 34 21-8 1-15 1-22 1 7 8 14 15 21 23-11 1-22 1-33 1" fill="#c8283c" stroke="#23408e" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M11 18c1 6 9 6 11 0-3 3-8 3-11 0zM16.500 13l1 3 2-1-1 3M16 13l-1 3-2-1 1 3M17 33l1.500 3 3-1-.6 3 3 1.500-3 1.500.6 3-3-.8-1.500 3-1.500-3-3 .8.6-3-3-1.500 3-1.500-.6-3 3 1z" fill="#fff" /></svg></div>
   <div class="patro-day">{bs ? <b lang="ne">{digits(bs.day)}</b> : <b>{+now.day.slice(8)}</b>}<div><p lang="ne">{now.weekdayNe}</p><p>{bs ? `${bs.day} ${bs.month} ${bs.year}` : now.weekday}</p>{bs?.tithi && <p class="tithi">{bs.tithi}</p>}</div></div>
   {bs?.event && <p class="event">{bs.event}</p>}{bs?.holiday && <p class="event">A holiday. Sleep in.</p>}
-  <p class="patro-foot"><span>{now.weekday}, {now.date}</span><span><time data-nepal-time></time> in Kathmandu</span></p>
+  <p class="patro-foot"><span>{now.weekday}, {now.date}</span><span class="clocks"><span><time data-clock={me.home.zone}></time> in {me.home.city}</span><span><time data-clock={me.now.zone}></time> in {me.now.city}</span></span></p>
 </div>

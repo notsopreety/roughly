@@ -116,7 +116,7 @@ If you use your own domain, put it in `url` in the same file, so links, the site
 - **Pictures** is made from the photos in your pages.
 - **Music** reads the address in `spotifyApi` (`src/site.ts`). It is refreshed every five minutes or so. If the address doesn't answer, the page says so. The short clip of a live song comes from Spotify's own embedded player.
 - **The window** on Diary and Me is live from Discord through [Lanyard](https://github.com/Phineas/lanyard), using `discordId`. It only works while that account is in Lanyard's Discord server.
-- **Me** is written in `src/me.ts`.
+- **Me** is written in `src/me.ts`: your words, schools, and where you live now. `now` also sets the clocks and the listening hours on the Music page.
 
 For search and sharing there are `/sitemap.xml`, `/robots.txt`, `/rss.xml` and a drawn share picture for every page at `/og/<page>.png`.
 

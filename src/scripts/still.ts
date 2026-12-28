@@ -1,6 +1,8 @@
 /** Only what is on screen moves. Everything else holds still, which saves a lot of work and battery. */
+/** Lights that come back into view pick up the beat of all the others, so every string blinks as one. */
+const beat = (el: Element) => requestAnimationFrame(() => el.getAnimations({ subtree: true }).forEach((a) => { if ((a as CSSAnimation).animationName === 'twinkle') a.startTime = 0; }));
 const pens = (el: Element) => el.matches('svg');
-const seen = new IntersectionObserver((all) => all.forEach(({ target, isIntersecting }) => (pens(target) ? target.classList.toggle('go', isIntersecting) : target.classList.toggle('rest', !isIntersecting))), { rootMargin: '30px' });
+const seen = new IntersectionObserver((all) => all.forEach(({ target, isIntersecting }) => (pens(target) ? target.classList.toggle('go', isIntersecting) : target.classList.toggle('rest', !isIntersecting), isIntersecting && target.matches('.lights, .booth') && beat(target))), { rootMargin: '30px' });
 /** Papers further down slide into place the first time they are reached. */
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), known = new WeakSet<Element>();
 const land = new IntersectionObserver((all) => all.forEach(({ target, isIntersecting }) => {
@@ -18,7 +20,7 @@ function settle() {
 function look() {
   settle();
   seen.disconnect();
-  document.querySelectorAll('svg:has(> use[href^="#a-"]), .lights, .booth, .moth, .player, .cassette, .via, .zed, .fx, .p-line, .p-bars, .p-habits, .p-week').forEach((el) => seen.observe(el));
+  document.querySelectorAll('svg:has(> use[href^="#a-"]), .lights, .booth, .moth, .stage, .route, .reels, .cassette, .via, .zed, .fx, .p-line, .p-bars, .p-habits, .p-week').forEach((el) => seen.observe(el));
 }
 document.addEventListener('astro:page-load', look);
 document.addEventListener('diary:look', look); // new stickers were put on this page

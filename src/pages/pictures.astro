@@ -1,5 +1,5 @@
 ---
-import Layout from '../layouts/Layout.astro'; import Booth from '../components/Booth.astro'; import Lights from '../components/Lights.astro'; import Peg from '../components/Peg.astro'; import Art from '../components/Art.astro'; import Scribble from '../components/Scribble.astro'; import Sky from '../components/Sky.astro'; import Doodle from '../components/Doodle.astro';
+import Layout from '../layouts/Layout.astro'; import Booth from '../components/Booth.astro'; import Lights from '../components/Lights.astro'; import Wire from '../components/Wire.astro'; import Peg from '../components/Peg.astro'; import Art from '../components/Art.astro'; import Scribble from '../components/Scribble.astro'; import Sky from '../components/Sky.astro'; import Doodle from '../components/Doodle.astro';
 import { byMonth, getPages, longDate, monthName, opening, pictureShape, pictureUrl, shortDate, type Page } from '../lib/diary'; import { canWrite } from '../lib/guard';
 const all = (await getPages()).filter((p) => p.picture), mine = canWrite(Astro.request);
 const shape = new Map(await Promise.all(all.map(async (p) => [p.id, await pictureShape(p.picture!)] as const))), pages = all.filter((p) => shape.get(p.id));
@@ -26,8 +26,7 @@ const count = (c: number) => (c === 1 ? 'one picture' : `${c} pictures`);
 ---
 <Layout title="Photo booth" description={`Polaroids from the diary, pegged on a string under fairy lights. ${count(pages.length)} so far.`} share="pictures">
   <div class="leaf album">
-    <Lights class="ceiling" bulbs={16} />
-    <button class="cord" type="button" aria-pressed="true"><i aria-hidden="true"></i><span>lights</span></button>
+    <Lights class="ceiling" bulbs={16} cord /><Wire />
     <header class="album-head">
       <Booth pages={pages} />
       {pages.length > 0 && <p>{count(pages.length)}, {pages.length > 1 ? `${shortDate(pages[pages.length - 1].date)} to ${shortDate(pages[0].date)}` : shortDate(pages[0].date)}</p>}
@@ -68,12 +67,6 @@ const count = (c: number) => (c === 1 ? 'one picture' : `${c} pictures`);
 <script>
   import { onPage } from '../scripts/page';
   onPage<HTMLElement>('.album', (album, signal) => {
-    // The lights stay how you left them.
-    const cord = album.querySelector<HTMLElement>('.cord')!;
-    const light = (on: boolean) => { album.classList.toggle('dark', !on); cord.setAttribute('aria-pressed', String(on)); };
-    try { light(localStorage.getItem('roughly-lights') !== 'off'); } catch { /* private window */ }
-    cord.addEventListener('click', () => { const on = album.classList.contains('dark'); light(on); try { localStorage.setItem('roughly-lights', on ? 'on' : 'off'); } catch { /* same */ } });
-
     const viewer = album.parentElement!.querySelector<HTMLDialogElement>('.viewer')!, shots = [...document.querySelectorAll<HTMLAnchorElement>('[data-shot]')];
     const $ = <T extends HTMLElement>(q: string) => viewer.querySelector<T>(q)!, film = [...viewer.querySelectorAll<HTMLElement>('[data-go]')];
     const img = $<HTMLImageElement>('figure img'), still = matchMedia('(prefers-reduced-motion: reduce)');

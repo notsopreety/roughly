@@ -316,9 +316,10 @@ document.addEventListener('toggle', (e) => {
   const b = button.getBoundingClientRect(), wide = box.offsetWidth;
   box.style.left = `${Math.max(8, Math.min(root.clientWidth - wide - 8, b.left + b.width / 2 - wide / 2))}px`; box.style.top = `${Math.max(8, Math.min(innerHeight - box.offsetHeight - 8, b.bottom + 14))}px`;
 }, { capture: true });
-/** The clock on the calendar, in Kathmandu. */
-const nepal = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kathmandu', hour: 'numeric', minute: '2-digit', hour12: true });
-const strike = () => document.querySelectorAll('[data-nepal-time]').forEach((t) => { t.textContent = nepal.format(new Date()); });
+/** The clocks for home and here. Each says its own time zone. */
+const clocks = new Map<string, Intl.DateTimeFormat>();
+const hands = (zone: string) => clocks.get(zone) ?? clocks.set(zone, new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: 'numeric', minute: '2-digit', hour12: true })).get(zone)!;
+const strike = () => document.querySelectorAll<HTMLElement>('[data-clock]').forEach((t) => { t.textContent = hands(t.dataset.clock!).format(new Date()); });
 setInterval(strike, 10_000); document.addEventListener('astro:after-swap', strike); strike();
 document.addEventListener('astro:after-swap', all);
 size(); all();

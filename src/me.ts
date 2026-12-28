@@ -2,7 +2,9 @@
 export const me = {
   name: 'Samir Badaila',
   short: 'Samir',
-  place: 'Kathmandu, Nepal',
+  /** Where you live now, and where home is. `zone` sets the clocks, and the hours on the Music page. */
+  now: { city: 'Seoul', country: 'South Korea', zone: 'Asia/Seoul' },
+  home: { city: 'Kathmandu', country: 'Nepal', zone: 'Asia/Kathmandu' },
   /** Month and day. The year stays between us. */
   birthday: '08-11',
   about: [
@@ -18,7 +20,11 @@ export const me = {
     ['Learning something new', 'A', 'starts on Monday, every Monday'],
     ['Mastering it', 'see me', 'a little of everything, lol'],
   ],
-  studying: { what: 'Computer Engineering', when: 'bachelor’s, since 2025', before: '+2 Computer Science at Nepal Kasthamandap, finished 2025' },
+  /** Oldest first. */
+  schools: [
+    { name: 'Kasthamandap College Of Management', course: 'Computer Science in Management', level: 'high school, +2', from: 'September 2023', until: 'August 2025', place: 'Kalanki, Bagmati Province, Nepal', map: 'https://maps.app.goo.gl/ANxfUhJbcgKTATEj6', now: false },
+    { name: 'Seoul Theological University', course: 'Computer Engineering', level: "bachelor's degree", from: 'September 2026', until: 'now', place: 'Bucheon, Gyeonggi Province, South Korea', map: 'https://maps.app.goo.gl/bkytZ6tgekLZAL9h8', now: true },
+  ],
   desk: { 'the computer': ['Arch Linux', 'Hyprland', 'Quickshell', 'VS Code'], 'the languages': ['JavaScript', 'TypeScript', 'Python', 'PHP', 'C', 'Bash'], 'the usual pile': ['Node.js', 'Express', 'NestJS', 'FastAPI', 'MongoDB', 'Redis', 'Docker'] },
   story: [
     { year: '2020', what: 'First web page', more: 'HTML, CSS and a bit of JavaScript.' },
@@ -26,6 +32,9 @@ export const me = {
     { year: '2021', what: 'Found the back end', more: 'Node, Express, and my own APIs.' },
     { year: '2022', what: 'MongoDB certificate', more: 'Learned where the data sleeps.' },
     { year: '2023', what: 'Built chat bots', more: 'For Telegram, Discord and a few others.' },
+    { year: '2023', what: 'Started +2', more: 'Computer Science in Management, at Kasthamandap in Kalanki.' },
+    { year: '2025', what: 'Finished +2', more: 'Two years, done in August.' },
+    { year: '2026', what: 'Moved to South Korea', more: "Started my bachelor's in September, at Seoul Theological University." },
     { year: 'now', what: 'Still learning', more: 'Computer Engineering by day.' },
   ],
   links: [

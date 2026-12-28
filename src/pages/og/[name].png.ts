@@ -17,7 +17,7 @@ const fonts = [{ name: 'Reenie', data: bytes(reenie), weight: 400 as const }, { 
 const main: Record<string, { title: string; line: string; plant: string; ink: string }> = {
   home: { title: site.name, line: site.tagline, plant: 'california-poppy', ink: 'rose' }, pages: { title: 'All pages', line: 'everything so far, by the day', plant: 'columbine', ink: 'sky' },
   pictures: { title: 'Photo booth', line: 'polaroids on a string', plant: 'wild-rose', ink: 'ochre' }, music: { title: 'Listening booth', line: "what's been playing this week", plant: 'robin', ink: 'plum' },
-  me: { title: `Hello, I'm ${me.short}`, line: me.place, plant: 'baby-blue-eyes', ink: 'sage' },
+  me: { title: `Hello, I'm ${me.short}`, line: `${me.home.city} to ${me.now.city}`, plant: 'baby-blue-eyes', ink: 'sage' },
 };
 const words = (type: string, style: Record<string, unknown>, children: unknown) => ({ type, props: { style: { display: 'flex', ...style }, children } });
 
